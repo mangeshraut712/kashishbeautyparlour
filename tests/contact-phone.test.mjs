@@ -4,8 +4,11 @@ import test from 'node:test'
 
 const { contactPhonePattern, isContactPhone } = await import(new URL('../lib/phone.ts', import.meta.url))
 
+const browserPattern = /^(?:(?:\+91|0)(?: |-)?)?[0-9]{5}(?: |-)?[0-9]{5}$/v
+
 test('the contact form accepts a 10-digit mobile with the usual grouping or +91', async () => {
-  const browserPattern = new RegExp(`^(?:${contactPhonePattern})$`, 'v')
+  assert.equal(browserPattern.flags, 'v')
+  assert.equal(contactPhonePattern, browserPattern.source.slice(1, -1))
   assert.equal(browserPattern.test('98765 43210'), true)
   assert.equal(browserPattern.test('abcdefghij'), false)
   assert.equal(browserPattern.test('12345'), false)
