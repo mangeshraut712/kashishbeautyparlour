@@ -99,3 +99,17 @@ test("contact names may contain apostrophes, hyphens and dots, but not digits or
   assert.equal(contactFormSchema.safeParse({ ...validContact, firstName: "'-" }).success, false)
   assert.equal(contactFormSchema.safeParse({ ...validContact, lastName: 'Raut2' }).success, false)
 })
+
+test('contact validation trims a whitespace-only last name and explains the allowed characters', () => {
+  const blank = contactFormSchema.safeParse({ ...validContact, lastName: '   ' })
+  assert.equal(blank.success, true)
+  if (blank.success) {
+    assert.equal(blank.data.lastName, '')
+  }
+
+  const bad = contactFormSchema.safeParse({ ...validContact, lastName: 'R4ut' })
+  assert.equal(bad.success, false)
+  if (!bad.success) {
+    assert.match(bad.error.issues[0].message, /apostrophes, hyphens and dots/)
+  }
+})
