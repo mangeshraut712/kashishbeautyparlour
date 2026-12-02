@@ -1,10 +1,11 @@
 /**
- * Contact-form phone pattern. The browser anchors an HTML pattern itself, so
- * this string has no ^ or $. Ten digits are accepted plain, as 5-5 with a
- * space or dash, with a leading 0, or with +91. Letters still fail.
+ * Contact-form phone pattern. Browsers compile HTML `pattern` with the `v`
+ * flag, which rejects `[\s-]`, so separators are an alternation instead of a
+ * character class. Ten digits are accepted plain, as 5-5 with a space or
+ * dash, with a leading 0, or with +91. Letters still fail.
  */
-export const contactPhonePattern = '(?:(?:\\+91|0)[\\s-]?)?[0-9]{5}[\\s-]?[0-9]{5}'
+export const contactPhonePattern = '(?:(?:\\+91|0)(?: |-)?)?[0-9]{5}(?: |-)?[0-9]{5}'
 
 export function isContactPhone(value: string): boolean {
-    return new RegExp(`^(?:${contactPhonePattern})$`).test(value)
+    return new RegExp(`^(?:${contactPhonePattern})$`, 'v').test(value)
 }

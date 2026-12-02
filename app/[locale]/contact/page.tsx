@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import BookingCalendar from '@/components/booking/BookingCalendar';
 import UPIPayment from '@/components/payment/UPIPayment';
 import { logger } from '@/lib/logger';
-import { contactPhonePattern } from '@/lib/phone';
+import { contactPhonePattern, isContactPhone } from '@/lib/phone';
 import { buildWhatsAppLink } from '@/lib/whatsapp';
 
 // FAQ Data
@@ -71,6 +71,11 @@ export default function ContactPage() {
         source: 'website_contact_form',
         status: 'new',
       };
+
+      if (typeof data.phone !== 'string' || !isContactPhone(data.phone)) {
+        setSubmitStatus('error');
+        return;
+      }
 
       const href = buildWhatsAppLink(
         `Hello Kashish Beauty Parlour,\n\nName: ${data.firstName} ${data.lastName}\nPhone: ${data.phone}\nEmail: ${data.email}\nService: ${data.service}\nPreferred date: ${data.preferredDate}\n\n${data.message}`
