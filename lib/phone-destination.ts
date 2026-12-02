@@ -11,7 +11,7 @@ export const formatDestination = (value: string) => {
     const normalized = normalizePhone(value);
     if (!normalized) return null;
     if (normalized.startsWith('+')) return normalized;
-    if (normalized.startsWith('00')) return `+${normalized.slice(2)}`;
+    if (normalized.startsWith('00')) return `+${normalized.slice(2).replace(/^0+/, '')}`;
     const national = normalized.replace(/^0+/, '');
     if (/^91\d{10}$/.test(national)) return `+${national}`;
     return `+91${national}`;
