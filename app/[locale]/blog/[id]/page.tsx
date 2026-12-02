@@ -3,6 +3,7 @@ import { Link } from '@/i18n/routing'
 import { ArrowLeft, Calendar, User, Tag } from 'lucide-react'
 import Image from 'next/image'
 import { blogPostsData } from '@/lib/data/blog'
+import { parseArticleBlocks, type ArticleBlock, type InlineSpan } from '@/lib/blog-content'
 import ShareButtons from '@/components/social/ShareButtons'
 import { localizedAlternates, localizedOpenGraph } from '@/lib/page-metadata'
 
@@ -18,6 +19,73 @@ export function generateStaticParams() {
 }
 
 const blogPosts = blogPostsData
+
+function renderSpans(spans: InlineSpan[]) {
+  return spans.map((span, index) => {
+    switch (span.type) {
+      case 'strong':
+        return <strong key={index} className="font-bold text-gray-900">{span.text}</strong>
+      case 'text':
+        return <span key={index}>{span.text}</span>
+      default: {
+        const unreachable: never = span
+        return unreachable
+      }
+    }
+  })
+}
+
+function renderBlock(block: ArticleBlock, index: number) {
+  switch (block.type) {
+    case 'heading':
+      switch (block.level) {
+        case 3:
+          return <h3 key={index} className="text-xl font-semibold text-gray-900 mt-8 mb-4">{block.text}</h3>
+        case 2:
+          return <h2 key={index} className="text-2xl font-bold text-gray-900 mt-12 mb-6">{block.text}</h2>
+        default: {
+          const unreachableLevel: never = block.level
+          return unreachableLevel
+        }
+      }
+    case 'list': {
+      const items = block.items.map((item, itemIndex) => (
+        <li key={itemIndex}>{renderSpans(item)}</li>
+      ))
+      if (block.ordered) {
+        return (
+          <ol key={index} className="list-decimal list-inside text-gray-700 space-y-2 mt-4 mb-6 ml-6">
+            {items}
+          </ol>
+        )
+      }
+      return (
+        <ul key={index} className="list-disc list-inside text-gray-700 space-y-2 mt-4 mb-6 ml-6">
+          {items}
+        </ul>
+      )
+    }
+    case 'paragraph': {
+      const hasStrong = block.spans.some((span) => span.type === 'strong')
+      if (hasStrong) {
+        return (
+          <div key={index} className="mt-6 mb-4 text-gray-700">
+            {renderSpans(block.spans)}
+          </div>
+        )
+      }
+      return (
+        <p key={index} className="text-gray-700 leading-relaxed mb-6 text-lg">
+          {renderSpans(block.spans)}
+        </p>
+      )
+    }
+    default: {
+      const unreachable: never = block
+      return unreachable
+    }
+  }
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const resolvedParams = await params
@@ -149,38 +217,7 @@ export default async function BlogPost({ params }: PageProps) {
 
             {/* Content */}
             <div className="prose prose-lg max-w-none">
-              {post.content.split('\n\n').map((paragraph, index) => {
-                if (paragraph.startsWith('###')) {
-                  const text = paragraph.replace(/^###\s*/, '')
-                  return <h3 key={index} className="text-xl font-semibold text-gray-900 mt-8 mb-4">{text}</h3>
-                } else if (paragraph.startsWith('##')) {
-                  const text = paragraph.replace(/^##\s*/, '')
-                  return <h2 key={index} className="text-2xl font-bold text-gray-900 mt-12 mb-6">{text}</h2>
-                } else if (paragraph.startsWith('- ')) {
-                  const items = paragraph.split('\n').filter(line => line.startsWith('- ')).map(line => line.replace('- ', ''))
-                  return (
-                    <ul key={index} className="list-disc list-inside text-gray-700 space-y-2 mt-4 mb-6 ml-6">
-                      {items.map((item, itemIndex) => (
-                        <li key={itemIndex}>{item}</li>
-                      ))}
-                    </ul>
-                  )
-                } else if (paragraph.includes('**')) {
-                  const parts = paragraph.split('**')
-                  return (
-                    <div key={index} className="mt-6 mb-4 text-gray-700">
-                      {parts.map((part, partIndex) => {
-                        if (partIndex % 2 === 1) {
-                          return <strong key={partIndex} className="font-bold text-gray-900">{part}</strong>
-                        }
-                        return part
-                      })}
-                    </div>
-                  )
-                } else {
-                  return <p key={index} className="text-gray-700 leading-relaxed mb-6 text-lg">{paragraph}</p>
-                }
-              })}
+              {parseArticleBlocks(post.content).map((block, index) => renderBlock(block, index))}
             </div>
           </article>
         </div>
