@@ -14,13 +14,47 @@ export function minutesFromTimeLabel(label: string): number {
     return hours * 60 + minutes
 }
 
+const SALON_TIME_ZONE = 'Asia/Kolkata'
+
+function salonClock(now: Date): { year: number; month: number; day: number; minutes: number } {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: SALON_TIME_ZONE,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+    }).formatToParts(now)
+    const read = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value)
+    let hour = read('hour')
+    if (hour === 24) hour = 0
+    return {
+        year: read('year'),
+        month: read('month'),
+        day: read('day'),
+        minutes: hour * 60 + read('minute'),
+    }
+}
+
+function civilKey(year: number, month: number, day: number): number {
+    return year * 10000 + month * 100 + day
+}
+
 export function isSelectableSlot(day: Date, timeLabel: string, now: Date): boolean {
-    const dayStart = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime()
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-    if (dayStart < todayStart) return false
-    if (dayStart > todayStart) return true
+    const salon = salonClock(now)
+    const dayKey = civilKey(day.getFullYear(), day.getMonth() + 1, day.getDate())
+    const todayKey = civilKey(salon.year, salon.month, salon.day)
+    if (dayKey < todayKey) return false
+    if (dayKey > todayKey) return true
 
     const slot = minutesFromTimeLabel(timeLabel)
     if (Number.isNaN(slot)) return false
-    return slot >= now.getHours() * 60 + now.getMinutes()
+    return slot >= salon.minutes
+}
+
+export function retainedTime(day: Date | null, time: string | null, now: Date): string | null {
+    if (!time) return null
+    if (!day || !isSelectableSlot(day, time, now)) return null
+    return time
 }
