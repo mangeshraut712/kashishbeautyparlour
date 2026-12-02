@@ -67,6 +67,19 @@ test('enrollment validation rejects unsupported experience values', () => {
   assert.equal(result.success, false)
 })
 
+test('spaces and a leading plus do not count toward the 15-digit phone limit', () => {
+  for (const phone of ['+91 98 765 43210', '+44 20 7946 0958', '+123456789012345']) {
+    const result = contactFormSchema.safeParse({ ...validContact, phone })
+    assert.equal(result.success, true, `${phone} (${phone.length} characters, ${phone.replace(/\D/g, '').length} digits)`)
+  }
+
+  const tooManyDigits = contactFormSchema.safeParse({
+    ...validContact,
+    phone: '1234567890123456',
+  })
+  assert.equal(tooManyDigits.success, false)
+})
+
 test('phone numbers need 10-15 real digits, not just spaces or dashes', () => {
   for (const phone of ['----------', '          ', '+-- -- -- -- --', '12345 -----']) {
     assert.equal(contactFormSchema.safeParse({ ...validContact, phone }).success, false, phone)
