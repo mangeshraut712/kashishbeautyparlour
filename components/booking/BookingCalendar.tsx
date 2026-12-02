@@ -5,6 +5,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Calendar, Clock, ChevronLeft, ChevronRight, Check, User, Phone } from 'lucide-react'
 import { services } from '@/lib/data/services'
+import { isSelectableSlot } from '@/lib/appointment-slots'
 import { buildWhatsAppLink } from '@/lib/whatsapp'
 import StaffSelection from './StaffSelection'
 
@@ -291,20 +292,26 @@ export default function BookingCalendar() {
                             </div>
 
                             <div className="grid grid-cols-4 gap-2 mb-6">
-                                {timeSlots.map((time) => (
+                                {timeSlots.map((time) => {
+                                    const slotDisabled = selectedDate ? !isSelectableSlot(selectedDate, time, new Date()) : false
+                                    return (
                                     <button
                                         key={time}
                                         type="button"
                                         onClick={() => setSelectedTime(time)}
+                                        disabled={slotDisabled}
                                         aria-pressed={selectedTime === time}
                                         className={`py-2 px-3 text-sm font-medium rounded-lg transition-all ${selectedTime === time
                                             ? 'bg-primary text-black shadow-lg'
-                                            : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                                            : slotDisabled
+                                                ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
+                                                : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                                             }`}
                                     >
                                         {time}
                                     </button>
-                                ))}
+                                    )
+                                })}
                             </div>
 
                             <div className="flex gap-3">
