@@ -12,6 +12,7 @@ test('numbers that already carry a trunk 0 or the country code are not double-pr
   assert.equal(formatDestination('09876543210'), '+919876543210')
   assert.equal(formatDestination('91 98765 43210'), '+919876543210')
   assert.equal(formatDestination('0091 98765 43210'), '+919876543210')
+  assert.equal(formatDestination('091 98765 43210'), '+919876543210')
   assert.equal(formatDestination('whatsapp:+91 98765 43210'), '+919876543210')
 })
 
