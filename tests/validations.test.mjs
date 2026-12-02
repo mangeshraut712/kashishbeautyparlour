@@ -90,3 +90,12 @@ test('contact names may use Devanagari letters (Marathi/Hindi)', () => {
   assert.equal(result.success, true)
   assert.equal(contactFormSchema.safeParse({ ...validContact, firstName: 'A1' }).success, false)
 })
+
+test("contact names may contain apostrophes, hyphens and dots, but not digits or blank input", () => {
+  for (const [firstName, lastName] of [['Asha', "D'Souza"], ['Mary-Anne', 'Raut'], ['Asha', 'Raut Jr.'], ['Asha', 'D’Souza']]) {
+    assert.equal(contactFormSchema.safeParse({ ...validContact, firstName, lastName }).success, true, `${firstName} ${lastName}`)
+  }
+  assert.equal(contactFormSchema.safeParse({ ...validContact, firstName: '   ' }).success, false)
+  assert.equal(contactFormSchema.safeParse({ ...validContact, firstName: "'-" }).success, false)
+  assert.equal(contactFormSchema.safeParse({ ...validContact, lastName: 'Raut2' }).success, false)
+})
