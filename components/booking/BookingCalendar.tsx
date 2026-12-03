@@ -5,6 +5,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Calendar, Clock, ChevronLeft, ChevronRight, Check, User, Phone } from 'lucide-react'
 import { services } from '@/lib/data/services'
+import { isSelectableSlot, retainedTime } from '@/lib/appointment-slots'
 import { buildWhatsAppLink } from '@/lib/whatsapp'
 import StaffSelection from './StaffSelection'
 
@@ -92,7 +93,8 @@ export default function BookingCalendar() {
         return date < today
     }
 
-    const bookingRequestHref = selectedDate && selectedTime && selectedService && formData.name && formData.phone
+    const selectedSlotStillOpen = Boolean(selectedDate && selectedTime && isSelectableSlot(selectedDate, selectedTime, new Date()))
+    const bookingRequestHref = selectedSlotStillOpen && selectedDate && selectedTime && selectedService && formData.name && formData.phone
         ? buildWhatsAppLink([
             'Hello Kashish Beauty Parlour,',
             '',
@@ -204,7 +206,11 @@ export default function BookingCalendar() {
                                         key={index}
                                         type="button"
                                         disabled={isDateDisabled(day)}
-                                        onClick={() => day && setSelectedDate(day)}
+                                        onClick={() => {
+                                            if (!day) return
+                                            setSelectedDate(day)
+                                            setSelectedTime((current) => retainedTime(day, current, new Date()))
+                                        }}
                                         aria-label={day?.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
                                         aria-pressed={Boolean(day && selectedDate?.toDateString() === day.toDateString())}
                                         className={`aspect-square flex items-center justify-center text-sm font-medium rounded-lg transition-all ${!day
@@ -291,20 +297,26 @@ export default function BookingCalendar() {
                             </div>
 
                             <div className="grid grid-cols-4 gap-2 mb-6">
-                                {timeSlots.map((time) => (
+                                {timeSlots.map((time) => {
+                                    const slotDisabled = selectedDate ? !isSelectableSlot(selectedDate, time, new Date()) : false
+                                    return (
                                     <button
                                         key={time}
                                         type="button"
                                         onClick={() => setSelectedTime(time)}
+                                        disabled={slotDisabled}
                                         aria-pressed={selectedTime === time}
                                         className={`py-2 px-3 text-sm font-medium rounded-lg transition-all ${selectedTime === time
                                             ? 'bg-primary text-black shadow-lg'
-                                            : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                                            : slotDisabled
+                                                ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
+                                                : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                                             }`}
                                     >
                                         {time}
                                     </button>
-                                ))}
+                                    )
+                                })}
                             </div>
 
                             <div className="flex gap-3">
@@ -318,7 +330,7 @@ export default function BookingCalendar() {
                                 <button
                                     type="button"
                                     onClick={() => setStep(4)}
-                                    disabled={!selectedTime}
+                                    disabled={!selectedTime || !selectedDate || !isSelectableSlot(selectedDate, selectedTime, new Date())}
                                     className="flex-1 py-3 gold-gradient text-black font-bold rounded-xl disabled:opacity-50 transition-all shadow-lg"
                                 >
                                     {t('buttons.continue')}
