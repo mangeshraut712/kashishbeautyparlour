@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import BookingCalendar from '@/components/booking/BookingCalendar';
 import UPIPayment from '@/components/payment/UPIPayment';
 import { logger } from '@/lib/logger';
+import { contactPhonePattern, isContactPhone } from '@/lib/phone';
 import { buildWhatsAppLink } from '@/lib/whatsapp';
 
 // FAQ Data
@@ -70,6 +71,11 @@ export default function ContactPage() {
         source: 'website_contact_form',
         status: 'new',
       };
+
+      if (typeof data.phone !== 'string' || !isContactPhone(data.phone)) {
+        setSubmitStatus('error');
+        return;
+      }
 
       const href = buildWhatsAppLink(
         `Hello Kashish Beauty Parlour,\n\nName: ${data.firstName} ${data.lastName}\nPhone: ${data.phone}\nEmail: ${data.email}\nService: ${data.service}\nPreferred date: ${data.preferredDate}\n\n${data.message}`
@@ -400,7 +406,7 @@ export default function ContactPage() {
                         name="phone"
                         autoComplete="tel"
                         required
-                        pattern="[0-9]{10}"
+                        pattern={contactPhonePattern}
                         className="w-full pl-12 pr-4 py-4 bg-white border-2 border-gray-100 rounded-xl focus:ring-0 focus:border-primary transition-all font-medium text-gray-900 placeholder-gray-400"
                         placeholder="Enter 10-digit mobile number"
                       />
