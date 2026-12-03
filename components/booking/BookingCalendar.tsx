@@ -157,7 +157,7 @@ export default function BookingCalendar() {
                                     className="w-full px-4 py-3 bg-gray-50 border border-gray-200 text-gray-900 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                 >
                                     <option value="">{t('chooseServicePlaceholder')}</option>
-                                    {services.slice(0, 20).map((service) => (
+                                    {services.map((service) => (
                                         <option key={service.id} value={service.name}>
                                             {service.name} - {service.price}
                                         </option>
