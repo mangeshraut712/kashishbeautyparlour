@@ -89,3 +89,15 @@ test('training course quotes match the public academy catalog', async () => {
   assert.equal(engineSource.includes("fee: '₹35,000'"), false)
   assert.match(engineSource, /chatCourseQuotesFrom\(courses\)/)
 })
+
+test('about replies quote the public years-of-experience stat, not a stale 10+ figure', async () => {
+  const { readFileSync } = await import('node:fs')
+  const engineSource = readFileSync(new URL('../lib/chatbot-engine.ts', import.meta.url), 'utf8')
+  const constantsSource = readFileSync(new URL('../lib/constants.ts', import.meta.url), 'utf8')
+  const years = constantsSource.match(/yearsOfExperience: '([^']+)'/)
+  assert.ok(years)
+  assert.equal(years[1], '12+')
+  assert.match(engineSource, /experience: `\$\{BUSINESS_STATS\.yearsOfExperience\} years`/)
+  assert.equal(engineSource.includes("experience: '10+ years'"), false)
+  assert.equal(engineSource.includes('KNOWLEDGE_BASE.business.founder.experience'), true)
+})
