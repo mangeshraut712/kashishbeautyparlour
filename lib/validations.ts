@@ -27,7 +27,9 @@ export const contactFormSchema = z.object({
     phone: z
         .string()
         .min(10, 'Phone number must be at least 10 digits')
-        .max(15, 'Phone number must be less than 15 digits')
+        // Spaces, dashes, and a leading + are formatting. The digit refine below
+        // is the 10–15 digit rule; this only rejects an unreasonably long string.
+        .max(32, 'Please enter a valid phone number')
         .regex(/^[+]?[\d\s-]+$/, 'Please enter a valid phone number')
         .refine(hasValidDigitCount, 'Please enter a valid phone number'),
     email: z
