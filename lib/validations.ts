@@ -15,13 +15,15 @@ const hasValidDigitCount = (value: string) => {
 export const contactFormSchema = z.object({
     firstName: z
         .string()
+        .trim()
         .min(2, 'First name must be at least 2 characters')
         .max(50, 'First name must be less than 50 characters')
-        .regex(/^[\p{L}\p{M}\s]+$/u, 'First name can only contain letters'),
+        .regex(/^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]*$/u, 'First name can only contain letters, spaces, apostrophes, hyphens and dots'),
     lastName: z
         .string()
+        .trim()
         .max(50, 'Last name must be less than 50 characters')
-        .regex(/^[\p{L}\p{M}\s]*$/u, 'Last name can only contain letters')
+        .regex(/^[\p{L}\p{M}\s.'’-]*$/u, 'Last name can only contain letters, spaces, apostrophes, hyphens and dots')
         .optional()
         .or(z.literal('')),
     phone: z
