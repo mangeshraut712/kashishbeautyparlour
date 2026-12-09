@@ -33,3 +33,21 @@ test('facebook questions go to contact, not the facial or booking intents', () =
   assert.equal(PATTERNS.booking.test('book a facial'), true)
   assert.equal(PATTERNS.booking.test('can i rebook my slot'), true)
 })
+
+test('the "Pricing" suggestion chip routes to the price intent', () => {
+  for (const message of ['Pricing', 'pricing info', 'what is the price']) {
+    assert.equal(PATTERNS.price.test(message), true, message)
+  }
+})
+
+test('service names are not captured by unrelated substring intents', () => {
+  assert.equal(PATTERNS.spa.test('is there parking space'), false)
+  assert.equal(PATTERNS.training.test('classic saree draping price'), false)
+  assert.equal(PATTERNS.facial.test('full face threading'), false)
+  assert.equal(PATTERNS.waxing.test('full face threading'), true)
+
+  assert.equal(PATTERNS.spa.test('do you have a spa'), true)
+  assert.equal(PATTERNS.training.test('do you run classes'), true)
+  assert.equal(PATTERNS.facial.test('face cleanup'), true)
+  assert.equal(PATTERNS.facial.test('do you post on facebook'), false)
+})
