@@ -63,6 +63,21 @@ test('each supported locale provides every About-page journey paragraph', async 
   }
 })
 
+test('featured service links have accessible names on every locale homepage', async () => {
+  for (const locale of ['en', 'hi', 'mr']) {
+    const homepage = await readFile(outputFile(`${locale}/index.html`), 'utf8')
+    const anchors = [...homepage.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>/g)]
+    const serviceLinks = anchors.filter(([, href]) =>
+      href.includes(`/${locale}/services#`) || href.includes(`/${locale}/services/#`),
+    )
+
+    assert.equal(serviceLinks.length, 4, `${locale} should export four featured service links`)
+    for (const [tag, href] of serviceLinks) {
+      assert.match(tag, /\baria-label="[^"]+"/, `${locale} featured service link is unnamed: ${href}`)
+    }
+  }
+})
+
 test('the static export uses a reachable social-preview image URL', async () => {
   const [homepage, contactPage] = await Promise.all([
     readFile(outputFile('index.html'), 'utf8'),
