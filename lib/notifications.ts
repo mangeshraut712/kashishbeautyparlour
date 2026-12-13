@@ -4,11 +4,8 @@ import { formatDestination, normalizePhone } from './phone-destination';
 
 const accountSid = process.env.TWILIO_ACCOUNT_SID;
 const authToken = process.env.TWILIO_AUTH_TOKEN;
-const twilioPhoneRaw = process.env.TWILIO_PHONE_NUMBER;
 const whatsappPhoneRaw = process.env.TWILIO_WHATSAPP_NUMBER;
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const twilioPhone = normalizePhone(twilioPhoneRaw); // Reserved for SMS notifications
 const whatsappPhone = normalizePhone(whatsappPhoneRaw);
 
 let client: ReturnType<typeof twilio> | null = null;
@@ -56,14 +53,6 @@ export async function sendBookingNotification({
             return;
         }
 
-        // Send SMS
-        // await twilioClient.messages.create({
-        //   body: message,
-        //   from: twilioPhone,
-        //   to: to,
-        // });
-
-        // Send WhatsApp (if available)
         await twilioClient.messages.create({
             body: message,
             from: `whatsapp:${whatsappPhone}`,

@@ -1,3 +1,4 @@
+// Shared by WhatsApp senders and destinations. Only destinations receive a country prefix.
 export const normalizePhone = (value?: string | null) => {
     if (!value) return null;
     const withoutPrefix = value.replace(/^whatsapp:/i, '').trim();
