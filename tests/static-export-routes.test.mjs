@@ -139,7 +139,8 @@ test('appointment request controls preserve keyboard and localized accessibility
 
   assert.match(booking, /aria-label={t\('previousMonth'\)}/)
   assert.match(booking, /aria-label={t\('nextMonth'\)}/)
-  assert.match(booking, /aria-pressed={selectedTime === time}/)
+  assert.match(booking, /const pressed = !slotDisabled && selectedTime === time/)
+  assert.match(booking, /aria-pressed={pressed}/)
   assert.match(booking, /key={time}[\s\S]*type="button"/)
   assert.match(giftCard, /Number\.isFinite\(customAmountValue\)/)
   assert.match(giftCard, /min=\{500\}/)

@@ -40,6 +40,22 @@ export default function BookingCalendar() {
         setCurrentMonth(new Date())
     }, [])
 
+    useEffect(() => {
+        if (!selectedDate || !selectedTime) return
+        const refresh = () => {
+            if (!isSelectableSlot(selectedDate, selectedTime, new Date())) {
+                setSelectedTime(null)
+                setStep(current => Math.min(current, 3))
+            }
+        }
+        const timer = window.setInterval(refresh, 30_000)
+        window.addEventListener('focus', refresh)
+        return () => {
+            window.clearInterval(timer)
+            window.removeEventListener('focus', refresh)
+        }
+    }, [selectedDate, selectedTime])
+
     // Get days in month
     const getDaysInMonth = (date: Date) => {
         const year = date.getFullYear()
@@ -299,14 +315,15 @@ export default function BookingCalendar() {
                             <div className="grid grid-cols-4 gap-2 mb-6">
                                 {timeSlots.map((time) => {
                                     const slotDisabled = selectedDate ? !isSelectableSlot(selectedDate, time, new Date()) : false
+                                    const pressed = !slotDisabled && selectedTime === time
                                     return (
                                     <button
                                         key={time}
                                         type="button"
                                         onClick={() => setSelectedTime(time)}
                                         disabled={slotDisabled}
-                                        aria-pressed={selectedTime === time}
-                                        className={`py-2 px-3 text-sm font-medium rounded-lg transition-all ${selectedTime === time
+                                        aria-pressed={pressed}
+                                        className={`py-2 px-3 text-sm font-medium rounded-lg transition-all ${pressed
                                             ? 'bg-primary text-black shadow-lg'
                                             : slotDisabled
                                                 ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
@@ -424,6 +441,13 @@ export default function BookingCalendar() {
                                 {bookingRequestHref ? (
                                     <a
                                         href={bookingRequestHref}
+                                        onClick={event => {
+                                            if (!retainedTime(selectedDate, selectedTime, new Date())) {
+                                                event.preventDefault()
+                                                setSelectedTime(null)
+                                                setStep(3)
+                                            }
+                                        }}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="flex-1 py-3 gold-gradient text-center text-black font-bold rounded-xl transition-all shadow-lg"

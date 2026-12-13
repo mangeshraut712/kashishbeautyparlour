@@ -39,3 +39,9 @@ test('changing to today drops a time that has already passed at the salon', () =
   assert.equal(retainedTime(tomorrow, '10:00 AM', salonEvening), '10:00 AM')
   assert.equal(retainedTime(today, '10:00 AM', salonEvening), null)
 })
+
+test('a selection expires as the salon clock advances on the same day', () => {
+  const day = new Date(2026, 11, 2)
+  assert.equal(retainedTime(day, '10:00 AM', new Date('2026-12-02T09:59:00+05:30')), '10:00 AM')
+  assert.equal(retainedTime(day, '10:00 AM', new Date('2026-12-02T10:01:00+05:30')), null)
+})
