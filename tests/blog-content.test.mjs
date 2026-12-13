@@ -30,3 +30,13 @@ test('numbered steps stay an ordered list and still bold their labels', () => {
   assert.equal(JSON.stringify(firstStep).includes('**'), false)
   assert.equal(firstStep.some((span) => span.type === 'text' && span.text.startsWith('1.')), false)
 })
+
+test('keeps continuation lines and unmatched bold markers', () => {
+  const [list] = parseArticleBlocks('- first\n  more **detail**\n- next **open')
+  assert.deepEqual(list.items, [
+    [{ type: 'text', text: 'first more ' }, { type: 'strong', text: 'detail' }],
+    [{ type: 'text', text: 'next **open' }],
+  ])
+  assert.deepEqual(parseArticleBlocks(''), [])
+  assert.equal(parseArticleBlocks('#### extra')[0].type, 'paragraph')
+})

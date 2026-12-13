@@ -69,9 +69,9 @@ function renderBlock(block: ArticleBlock, index: number) {
       const hasStrong = block.spans.some((span) => span.type === 'strong')
       if (hasStrong) {
         return (
-          <div key={index} className="mt-6 mb-4 text-gray-700">
+          <p key={index} className="mt-6 mb-4 text-gray-700">
             {renderSpans(block.spans)}
-          </div>
+          </p>
         )
       }
       return (

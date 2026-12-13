@@ -15,21 +15,25 @@ export function parseInline(text: string): InlineSpan[] {
     if (!text.includes('**')) return textSpan(text)
 
     const spans: InlineSpan[] = []
-    text.split('**').forEach((part, index) => {
-        if (!part) return
-        spans.push(index % 2 === 1 ? { type: 'strong', text: part } : { type: 'text', text: part })
-    })
+    let start = 0
+    for (const match of text.matchAll(/\*\*(.+?)\*\*/g)) {
+        if (match.index > start) spans.push({ type: 'text', text: text.slice(start, match.index) })
+        spans.push({ type: 'strong', text: match[1] })
+        start = match.index + match[0].length
+    }
+    if (start < text.length) spans.push({ type: 'text', text: text.slice(start) })
 
     return spans.length > 0 ? spans : textSpan(text)
 }
 
 function listBlock(paragraph: string, ordered: boolean): ArticleBlock {
     const marker = ordered ? /^\d+\. / : /^- /
-    const items = paragraph
-        .split('\n')
-        .filter((line) => marker.test(line))
-        .map((line) => parseInline(line.replace(marker, '')))
-    return { type: 'list', ordered, items }
+    const lines: string[] = []
+    for (const line of paragraph.split('\n')) {
+        if (marker.test(line)) lines.push(line.replace(marker, ''))
+        else if (lines.length) lines[lines.length - 1] += ' ' + line.trim()
+    }
+    return { type: 'list', ordered, items: lines.map(parseInline) }
 }
 
 export function parseArticleBlocks(content: string): ArticleBlock[] {
@@ -37,10 +41,10 @@ export function parseArticleBlocks(content: string): ArticleBlock[] {
         .split('\n\n')
         .filter((paragraph) => paragraph.length > 0)
         .map((paragraph): ArticleBlock => {
-            if (paragraph.startsWith('###')) {
+            if (/^###(?:\s|$)/.test(paragraph)) {
                 return { type: 'heading', level: 3, text: paragraph.replace(/^###\s*/, '') }
             }
-            if (paragraph.startsWith('##')) {
+            if (/^##(?:\s|$)/.test(paragraph)) {
                 return { type: 'heading', level: 2, text: paragraph.replace(/^##\s*/, '') }
             }
             if (paragraph.startsWith('- ')) {
