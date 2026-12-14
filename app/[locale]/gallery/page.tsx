@@ -393,7 +393,6 @@ export default function GalleryPage() {
                   className="object-contain rounded-2xl"
                   sizes="(max-width: 768px) 90vw, (max-width: 1200px) 80vw, 1200px"
                   priority
-                  unoptimized
                 />
               </div>
 
