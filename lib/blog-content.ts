@@ -31,7 +31,7 @@ function listBlock(paragraph: string, ordered: boolean): ArticleBlock {
     const lines: string[] = []
     for (const line of paragraph.split('\n')) {
         if (marker.test(line)) lines.push(line.replace(marker, ''))
-        else if (lines.length) lines[lines.length - 1] += ' ' + line.trim()
+        else if (lines.length && line.trim()) lines[lines.length - 1] += ' ' + line.trim()
     }
     return { type: 'list', ordered, items: lines.map(parseInline) }
 }

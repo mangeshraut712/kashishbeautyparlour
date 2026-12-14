@@ -40,3 +40,20 @@ test('keeps continuation lines and unmatched bold markers', () => {
   assert.deepEqual(parseArticleBlocks(''), [])
   assert.equal(parseArticleBlocks('#### extra')[0].type, 'paragraph')
 })
+
+test('ignores blank continuation lines while retaining list content', () => {
+  const [list] = parseArticleBlocks('- first\n  \n  more **detail**\n- second')
+  assert.deepEqual(list.items[0], [
+    { type: 'text', text: 'first more ' },
+    { type: 'strong', text: 'detail' },
+  ])
+})
+
+test('keeps mixed blocks separate and adjacent bold spans intact', () => {
+  const blocks = parseArticleBlocks('Intro\n\n- **first****second**\n\nClosing')
+  assert.deepEqual(blocks.map((block) => block.type), ['paragraph', 'list', 'paragraph'])
+  assert.deepEqual(blocks[1].items[0], [
+    { type: 'strong', text: 'first' },
+    { type: 'strong', text: 'second' },
+  ])
+})
