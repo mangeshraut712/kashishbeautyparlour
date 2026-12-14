@@ -32,6 +32,7 @@ export default function BookingCalendar() {
     const [selectedService, setSelectedService] = useState<string>('')
     const [formData, setFormData] = useState({ name: '', phone: '' })
     const [isMounted, setIsMounted] = useState(false)
+    const [now, setNow] = useState(() => new Date())
     const t = useTranslations('BookingCalendar')
     const locale = useLocale()
 
@@ -41,9 +42,10 @@ export default function BookingCalendar() {
     }, [])
 
     useEffect(() => {
-        if (!selectedDate || !selectedTime) return
         const refresh = () => {
-            if (!isSelectableSlot(selectedDate, selectedTime, new Date())) {
+            const currentTime = new Date()
+            setNow(currentTime)
+            if (selectedDate && selectedTime && !isSelectableSlot(selectedDate, selectedTime, currentTime)) {
                 setSelectedTime(null)
                 setStep(current => Math.min(current, 3))
             }
@@ -81,7 +83,7 @@ export default function BookingCalendar() {
     }
 
     const days = getDaysInMonth(currentMonth)
-    const today = new Date()
+    const today = new Date(now)
     today.setHours(0, 0, 0, 0)
 
     // Locale-aware date formatting
@@ -109,7 +111,7 @@ export default function BookingCalendar() {
         return date < today
     }
 
-    const selectedSlotStillOpen = Boolean(selectedDate && selectedTime && isSelectableSlot(selectedDate, selectedTime, new Date()))
+    const selectedSlotStillOpen = Boolean(selectedDate && selectedTime && isSelectableSlot(selectedDate, selectedTime, now))
     const bookingRequestHref = selectedSlotStillOpen && selectedDate && selectedTime && selectedService && formData.name && formData.phone
         ? buildWhatsAppLink([
             'Hello Kashish Beauty Parlour,',
@@ -314,13 +316,17 @@ export default function BookingCalendar() {
 
                             <div className="grid grid-cols-4 gap-2 mb-6">
                                 {timeSlots.map((time) => {
-                                    const slotDisabled = selectedDate ? !isSelectableSlot(selectedDate, time, new Date()) : false
+                                    const slotDisabled = selectedDate ? !isSelectableSlot(selectedDate, time, now) : false
                                     const pressed = !slotDisabled && selectedTime === time
                                     return (
                                     <button
                                         key={time}
                                         type="button"
-                                        onClick={() => setSelectedTime(time)}
+                                        onClick={() => {
+                                            const currentTime = new Date()
+                                            setNow(currentTime)
+                                            if (selectedDate && isSelectableSlot(selectedDate, time, currentTime)) setSelectedTime(time)
+                                        }}
                                         disabled={slotDisabled}
                                         aria-pressed={pressed}
                                         className={`py-2 px-3 text-sm font-medium rounded-lg transition-all ${pressed
