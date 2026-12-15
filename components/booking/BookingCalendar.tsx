@@ -5,6 +5,8 @@ import { useTranslations, useLocale } from 'next-intl'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Calendar, Clock, ChevronLeft, ChevronRight, Check, User, Phone } from 'lucide-react'
 import { services } from '@/lib/data/services'
+import { isSelectableSlot, retainedTime } from '@/lib/appointment-slots'
+import { staffDisplayName } from '@/lib/data/staff'
 import { buildWhatsAppLink } from '@/lib/whatsapp'
 import StaffSelection from './StaffSelection'
 
@@ -31,6 +33,7 @@ export default function BookingCalendar() {
     const [selectedService, setSelectedService] = useState<string>('')
     const [formData, setFormData] = useState({ name: '', phone: '' })
     const [isMounted, setIsMounted] = useState(false)
+    const [now, setNow] = useState(() => new Date())
     const t = useTranslations('BookingCalendar')
     const locale = useLocale()
 
@@ -38,6 +41,23 @@ export default function BookingCalendar() {
         setIsMounted(true)
         setCurrentMonth(new Date())
     }, [])
+
+    useEffect(() => {
+        const refresh = () => {
+            const currentTime = new Date()
+            setNow(currentTime)
+            if (selectedDate && selectedTime && !isSelectableSlot(selectedDate, selectedTime, currentTime)) {
+                setSelectedTime(null)
+                setStep(current => Math.min(current, 3))
+            }
+        }
+        const timer = window.setInterval(refresh, 30_000)
+        window.addEventListener('focus', refresh)
+        return () => {
+            window.clearInterval(timer)
+            window.removeEventListener('focus', refresh)
+        }
+    }, [selectedDate, selectedTime])
 
     // Get days in month
     const getDaysInMonth = (date: Date) => {
@@ -64,7 +84,7 @@ export default function BookingCalendar() {
     }
 
     const days = getDaysInMonth(currentMonth)
-    const today = new Date()
+    const today = new Date(now)
     today.setHours(0, 0, 0, 0)
 
     // Locale-aware date formatting
@@ -92,7 +112,8 @@ export default function BookingCalendar() {
         return date < today
     }
 
-    const bookingRequestHref = selectedDate && selectedTime && selectedService && formData.name && formData.phone
+    const selectedSlotStillOpen = Boolean(selectedDate && selectedTime && isSelectableSlot(selectedDate, selectedTime, now))
+    const bookingRequestHref = selectedSlotStillOpen && selectedDate && selectedTime && selectedService && formData.name && formData.phone
         ? buildWhatsAppLink([
             'Hello Kashish Beauty Parlour,',
             '',
@@ -102,7 +123,7 @@ export default function BookingCalendar() {
             `Service: ${selectedService}`,
             `Preferred date: ${selectedDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`,
             `Preferred time: ${selectedTime}`,
-            `Beautician preference: ${selectedStaff || 'First available'}`,
+            `Beautician preference: ${selectedStaff ? staffDisplayName(selectedStaff) : 'First available'}`,
             '',
             'Please confirm availability before booking.',
         ].join('\n'))
@@ -157,7 +178,7 @@ export default function BookingCalendar() {
                                     className="w-full px-4 py-3 bg-gray-50 border border-gray-200 text-gray-900 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                 >
                                     <option value="">{t('chooseServicePlaceholder')}</option>
-                                    {services.slice(0, 20).map((service) => (
+                                    {services.map((service) => (
                                         <option key={service.id} value={service.name}>
                                             {service.name} - {service.price}
                                         </option>
@@ -204,7 +225,11 @@ export default function BookingCalendar() {
                                         key={index}
                                         type="button"
                                         disabled={isDateDisabled(day)}
-                                        onClick={() => day && setSelectedDate(day)}
+                                        onClick={() => {
+                                            if (!day) return
+                                            setSelectedDate(day)
+                                            setSelectedTime((current) => retainedTime(day, current, new Date()))
+                                        }}
                                         aria-label={day?.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
                                         aria-pressed={Boolean(day && selectedDate?.toDateString() === day.toDateString())}
                                         className={`aspect-square flex items-center justify-center text-sm font-medium rounded-lg transition-all ${!day
@@ -291,20 +316,31 @@ export default function BookingCalendar() {
                             </div>
 
                             <div className="grid grid-cols-4 gap-2 mb-6">
-                                {timeSlots.map((time) => (
+                                {timeSlots.map((time) => {
+                                    const slotDisabled = selectedDate ? !isSelectableSlot(selectedDate, time, now) : false
+                                    const pressed = !slotDisabled && selectedTime === time
+                                    return (
                                     <button
                                         key={time}
                                         type="button"
-                                        onClick={() => setSelectedTime(time)}
-                                        aria-pressed={selectedTime === time}
-                                        className={`py-2 px-3 text-sm font-medium rounded-lg transition-all ${selectedTime === time
+                                        onClick={() => {
+                                            const currentTime = new Date()
+                                            setNow(currentTime)
+                                            if (selectedDate && isSelectableSlot(selectedDate, time, currentTime)) setSelectedTime(time)
+                                        }}
+                                        disabled={slotDisabled}
+                                        aria-pressed={pressed}
+                                        className={`py-2 px-3 text-sm font-medium rounded-lg transition-all ${pressed
                                             ? 'bg-primary text-black shadow-lg'
-                                            : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                                            : slotDisabled
+                                                ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
+                                                : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                                             }`}
                                     >
                                         {time}
                                     </button>
-                                ))}
+                                    )
+                                })}
                             </div>
 
                             <div className="flex gap-3">
@@ -318,7 +354,7 @@ export default function BookingCalendar() {
                                 <button
                                     type="button"
                                     onClick={() => setStep(4)}
-                                    disabled={!selectedTime}
+                                    disabled={!selectedTime || !selectedDate || !isSelectableSlot(selectedDate, selectedTime, new Date())}
                                     className="flex-1 py-3 gold-gradient text-black font-bold rounded-xl disabled:opacity-50 transition-all shadow-lg"
                                 >
                                     {t('buttons.continue')}
@@ -376,8 +412,8 @@ export default function BookingCalendar() {
                                     </div>
                                     <div className="flex justify-between">
                                         <span className="text-gray-500">{t('summaryLabels.beautician')}</span>
-                                        <span className="font-medium text-primary uppercase text-xs tracking-tighter">
-                                            {selectedStaff || 'First Available'}
+                                        <span className="font-medium text-primary text-xs tracking-tighter">
+                                            {selectedStaff ? staffDisplayName(selectedStaff) : 'First Available'}
                                         </span>
                                     </div>
                                     <div className="flex justify-between">
@@ -412,6 +448,13 @@ export default function BookingCalendar() {
                                 {bookingRequestHref ? (
                                     <a
                                         href={bookingRequestHref}
+                                        onClick={event => {
+                                            if (!retainedTime(selectedDate, selectedTime, new Date())) {
+                                                event.preventDefault()
+                                                setSelectedTime(null)
+                                                setStep(3)
+                                            }
+                                        }}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="flex-1 py-3 gold-gradient text-center text-black font-bold rounded-xl transition-all shadow-lg"

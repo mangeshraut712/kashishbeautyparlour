@@ -54,6 +54,10 @@ export const staffMembers: StaffMember[] = [
     },
 ]
 
+export function staffDisplayName(staffId: string): string {
+    return staffMembers.find((member) => member.id === staffId)?.name ?? staffId
+}
+
 /**
  * Staff whose specialization fits a booked service. Service names are longer
  * than specializations ("Essential Bridal Makeup" vs "Bridal Makeup"), so match
