@@ -86,7 +86,7 @@ const KNOWLEDGE_BASE = {
         experience: BUSINESS_STATS.yearsOfExperience,
         founder: {
             name: 'Meena Raut',
-            experience: '10+ years',
+            experience: `${BUSINESS_STATS.yearsOfExperience} years`,
             instagram: '@meenaraut150880'
         }
     },
