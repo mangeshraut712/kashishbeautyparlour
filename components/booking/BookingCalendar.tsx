@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Calendar, Clock, ChevronLeft, ChevronRight, Check, User, Phone } from 'lucide-react'
 import { services } from '@/lib/data/services'
 import { isSelectableSlot, retainedTime } from '@/lib/appointment-slots'
+import { staffDisplayName } from '@/lib/data/staff'
 import { buildWhatsAppLink } from '@/lib/whatsapp'
 import StaffSelection from './StaffSelection'
 
@@ -122,7 +123,7 @@ export default function BookingCalendar() {
             `Service: ${selectedService}`,
             `Preferred date: ${selectedDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`,
             `Preferred time: ${selectedTime}`,
-            `Beautician preference: ${selectedStaff || 'First available'}`,
+            `Beautician preference: ${selectedStaff ? staffDisplayName(selectedStaff) : 'First available'}`,
             '',
             'Please confirm availability before booking.',
         ].join('\n'))
@@ -411,8 +412,8 @@ export default function BookingCalendar() {
                                     </div>
                                     <div className="flex justify-between">
                                         <span className="text-gray-500">{t('summaryLabels.beautician')}</span>
-                                        <span className="font-medium text-primary uppercase text-xs tracking-tighter">
-                                            {selectedStaff || 'First Available'}
+                                        <span className="font-medium text-primary text-xs tracking-tighter">
+                                            {selectedStaff ? staffDisplayName(selectedStaff) : 'First Available'}
                                         </span>
                                     </div>
                                     <div className="flex justify-between">
