@@ -15,19 +15,23 @@ const hasValidDigitCount = (value: string) => {
 export const contactFormSchema = z.object({
     firstName: z
         .string()
+        .trim()
         .min(2, 'First name must be at least 2 characters')
         .max(50, 'First name must be less than 50 characters')
-        .regex(/^[\p{L}\p{M}\s]+$/u, 'First name can only contain letters'),
+        .regex(/^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]*$/u, 'First name can only contain letters, spaces, apostrophes, hyphens and dots'),
     lastName: z
         .string()
+        .trim()
         .max(50, 'Last name must be less than 50 characters')
-        .regex(/^[\p{L}\p{M}\s]*$/u, 'Last name can only contain letters')
+        .regex(/^[\p{L}\p{M}\s.'’-]*$/u, 'Last name can only contain letters, spaces, apostrophes, hyphens and dots')
         .optional()
         .or(z.literal('')),
     phone: z
         .string()
         .min(10, 'Phone number must be at least 10 digits')
-        .max(15, 'Phone number must be less than 15 digits')
+        // Spaces, dashes, and a leading + are formatting. The digit refine below
+        // is the 10–15 digit rule; this only rejects an unreasonably long string.
+        .max(32, 'Please enter a valid phone number')
         .regex(/^[+]?[\d\s-]+$/, 'Please enter a valid phone number')
         .refine(hasValidDigitCount, 'Please enter a valid phone number'),
     email: z

@@ -4,10 +4,11 @@ import { MapPin, Phone, Mail, Clock, Send, User, MessageSquare, Instagram as Ins
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { BUSINESS_INFO, BUSINESS_STATS } from '@/lib/constants'
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import BookingCalendar from '@/components/booking/BookingCalendar';
 import UPIPayment from '@/components/payment/UPIPayment';
+import { localDateInputValue } from '@/lib/dates';
 import { logger } from '@/lib/logger';
 import { buildWhatsAppLink } from '@/lib/whatsapp';
 
@@ -46,6 +47,10 @@ const quickStats = [
 
 export default function ContactPage() {
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'ready' | 'error'>('idle');
+  const [minimumDate, setMinimumDate] = useState('');
+  useEffect(() => {
+    setMinimumDate(localDateInputValue());
+  }, []);
   const [whatsAppHref, setWhatsAppHref] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const t = useTranslations('Contact');
@@ -453,7 +458,7 @@ export default function ContactPage() {
                         type="date"
                         id="preferredDate"
                         name="preferredDate"
-                        min={new Date().toISOString().split('T')[0]}
+                        min={minimumDate || undefined}
                         className="w-full px-4 py-4 bg-white border-2 border-gray-100 rounded-xl focus:ring-0 focus:border-primary transition-all font-medium text-gray-700"
                       />
                     </div>

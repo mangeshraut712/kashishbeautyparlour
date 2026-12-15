@@ -6,22 +6,22 @@ export const PATTERNS = {
 
     // Services
     bridal: /(bridal|bride|wedding|marriage|dulhan)/i,
-    facial: /(facial|cleanup|face(?!book)|skin care|glow)/i,
+    facial: /(facial|cleanup|\bface\b(?!\s*(?:book|threading|wax))|skin care|glow)/i,
     hair: /(hair|haircut|hairstyle|keratin|color|highlight)/i,
     makeup: /(makeup|party makeup|hd makeup|airbrush)/i,
-    spa: /(spa|massage|body|wellness|relax)/i,
+    spa: /(\bspas?\b|massage|body|wellness|relax)/i,
     waxing: /(wax|waxing|threading|eyebrow)/i,
     nails: /(nail|manicure|pedicure|nail art)/i,
 
     // Training
-    training: /(training|course|learn|class|certificate|career|job|beautician)/i,
+    training: /(training|course|learn|\bclass(?:es)?\b|certificate|career|job|beautician)/i,
 
     // Booking
     booking: /((?<!face)book|appointment|schedule|reserve|slot)/i,
     availability: /(available|open|timing|time|hours|when)/i,
 
     // Pricing
-    price: /(price|cost|fee|charge|rate|how much|payment)/i,
+    price: /(pric(?:e|es|ing)|cost|fee|charge|rate|how much|payment)/i,
 
     // Location
     location: /(where|location|address|direction|map)/i,
