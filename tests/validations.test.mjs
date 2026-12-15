@@ -103,3 +103,26 @@ test('contact names may use Devanagari letters (Marathi/Hindi)', () => {
   assert.equal(result.success, true)
   assert.equal(contactFormSchema.safeParse({ ...validContact, firstName: 'A1' }).success, false)
 })
+
+test("contact names may contain apostrophes, hyphens and dots, but not digits or blank input", () => {
+  for (const [firstName, lastName] of [['Asha', "D'Souza"], ['Mary-Anne', 'Raut'], ['Asha', 'Raut Jr.'], ['Asha', 'D’Souza']]) {
+    assert.equal(contactFormSchema.safeParse({ ...validContact, firstName, lastName }).success, true, `${firstName} ${lastName}`)
+  }
+  assert.equal(contactFormSchema.safeParse({ ...validContact, firstName: '   ' }).success, false)
+  assert.equal(contactFormSchema.safeParse({ ...validContact, firstName: "'-" }).success, false)
+  assert.equal(contactFormSchema.safeParse({ ...validContact, lastName: 'Raut2' }).success, false)
+})
+
+test('contact validation trims a whitespace-only last name and explains the allowed characters', () => {
+  const blank = contactFormSchema.safeParse({ ...validContact, lastName: '   ' })
+  assert.equal(blank.success, true)
+  if (blank.success) {
+    assert.equal(blank.data.lastName, '')
+  }
+
+  const bad = contactFormSchema.safeParse({ ...validContact, lastName: 'R4ut' })
+  assert.equal(bad.success, false)
+  if (!bad.success) {
+    assert.match(bad.error.issues[0].message, /apostrophes, hyphens and dots/)
+  }
+})
