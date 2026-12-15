@@ -179,8 +179,8 @@ Create `.env.local` and add these required variables:
 NEXT_PUBLIC_RAZORPAY_KEY_ID=your_razorpay_key_id
 RAZORPAY_KEY_SECRET=your_razorpay_secret
 
-# App URL (Production)
-NEXT_PUBLIC_APP_URL=https://mangeshraut712.github.io/kashishbeautyparlour
+# Site URL (Production; read by lib/site.ts)
+NEXT_PUBLIC_SITE_URL=https://mangeshraut712.github.io/kashishbeautyparlour
 
 # Optional: Firebase
 FIREBASE_PROJECT_ID=your_project_id
@@ -358,10 +358,9 @@ vercel --prod
 
 Add these in **Settings → Environment Variables**:
 
-- `GOOGLE_GEMINI_API_KEY`
 - `NEXT_PUBLIC_RAZORPAY_KEY_ID`
 - `RAZORPAY_KEY_SECRET`
-- `NEXT_PUBLIC_APP_URL`
+- `NEXT_PUBLIC_SITE_URL`
 - All optional variables as needed
 
 ---
