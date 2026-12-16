@@ -4,6 +4,7 @@ export function minutesFromTimeLabel(label: string): number {
 
     let hours = Number(match[1])
     const minutes = Number(match[2])
+    if (hours < 1 || hours > 12 || minutes > 59) return Number.NaN
     const meridiem = match[3].toUpperCase()
     if (meridiem === 'AM') {
         if (hours === 12) hours = 0
@@ -42,14 +43,15 @@ function civilKey(year: number, month: number, day: number): number {
 }
 
 export function isSelectableSlot(day: Date, timeLabel: string, now: Date): boolean {
+    const slot = minutesFromTimeLabel(timeLabel)
+    if (!Number.isFinite(slot) || !Number.isFinite(day.getTime()) || !Number.isFinite(now.getTime())) return false
+
     const salon = salonClock(now)
     const dayKey = civilKey(day.getFullYear(), day.getMonth() + 1, day.getDate())
     const todayKey = civilKey(salon.year, salon.month, salon.day)
     if (dayKey < todayKey) return false
     if (dayKey > todayKey) return true
 
-    const slot = minutesFromTimeLabel(timeLabel)
-    if (Number.isNaN(slot)) return false
     return slot >= salon.minutes
 }
 
