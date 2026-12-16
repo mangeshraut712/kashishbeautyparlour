@@ -1,224 +1,88 @@
 'use client'
 
+import { useState } from 'react'
 import { Link } from '@/i18n/routing'
 import Image from 'next/image'
-import { Sparkles, Award, Users, ChevronRight, Play, ExternalLink, MapPin, Clock, Phone } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Clock, MapPin, Phone } from 'lucide-react'
 import { heroContent } from '@/lib/data/home'
+import { services } from '@/lib/data/services'
 import { BUSINESS_STATS, BUSINESS_INFO } from '@/lib/constants'
-import { motion } from 'framer-motion'
-import { ReactElement } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
-const iconMap: Record<string, ReactElement> = {
-  Sparkles: <Sparkles className="w-4 h-4" />,
-  Award: <Award className="w-5 h-5" />,
-  Users: <Users className="w-5 h-5" />,
-}
+const featured = ['bridal-makeup-premium', 'engagement-look', 'haircut-styling', 'gold-facial']
+    .flatMap(id => services.filter(service => service.id === id))
 
 export default function Hero() {
   const t = useTranslations('Hero')
   const tReviews = useTranslations('ReviewReference')
-
-  // Stats with translation keys
-  const heroStats = [
-    { value: BUSINESS_STATS.totalServices, labelKey: 'stats.servicesLabel', icon: Sparkles },
-    { value: BUSINESS_STATS.yearsOfExperience, labelKey: 'stats.yearsLabel', icon: Award },
-  ]
-
-  // Floating cards with translation keys
-  const floatingCards = [
-    { icon: 'Users', titleKey: 'floatingCards.personalized', subtitleKey: 'floatingCards.customized' },
-  ]
+  const locale = useLocale()
+  const [index, setIndex] = useState(0)
+  const service = featured.at(index)
 
   return (
-    <section className="snap-section relative min-h-screen flex items-center pt-24 pb-16 md:pt-28 md:pb-20 overflow-hidden bg-white">
-      {/* Background Elements - Removed blurs and large gradients for clean white theme */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-primary/5 to-transparent opacity-50" />
-      </div>
-
-      <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Left Content */}
-          <div className="relative z-10 text-center lg:text-left">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-            >
-              {/* Location Badge */}
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 }}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-white shadow-lg shadow-gray-100 border border-gray-50 rounded-full mx-auto lg:mx-0 mb-4"
-              >
-                <MapPin className="w-4 h-4 text-primary" />
-                <span className="text-xs font-bold text-gray-600">Thergaon, Pune</span>
-                <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
-              </motion.div>
-
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/20 rounded-full mx-auto lg:mx-0">
-                <span className="flex items-center justify-center w-6 h-6 bg-primary/20 rounded-full text-primary">
-                  <Sparkles className="w-3.5 h-3.5" />
-                </span>
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
-                  {t('tagline')}
-                </span>
-              </div>
-
-              <h1 className="text-4xl md:text-6xl lg:text-7xl xl:text-8xl font-heading font-bold leading-[1.05] tracking-tight mt-6">
-                <span className="text-gray-900">Where </span>
-                <span className="gold-text-hero">Beauty</span>
-                <span className="text-gray-900"> Meets </span>
-                <span className="gold-text-hero">Artistry</span>
-              </h1>
-
-              <p className="text-base md:text-lg lg:text-xl text-gray-600 max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium mt-6">
-                {t('description')}
-              </p>
-
-              {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-8">
-                <Link
-                  href={heroContent.cta.primary.href}
-                  className="group relative w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 gold-gradient text-black rounded-full font-bold transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-primary/40 overflow-hidden btn-premium glow-gold-hover"
-                >
-                  <span className="relative z-10 flex items-center gap-2">
-                    {t('cta')}
-                    <ChevronRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-                  </span>
-                  <div className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 skew-x-12" />
-                </Link>
-                <Link
-                  href={heroContent.cta.secondary.href}
-                  className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 bg-white text-gray-900 border-2 border-gray-100 hover:border-primary/30 hover:bg-gray-50 rounded-full font-bold transition-all duration-300 transform hover:scale-105 group shadow-lg">
-                  <span className="flex items-center gap-2">
-                    <Play className="w-4 h-4 text-primary fill-primary group-hover:scale-110 transition-transform" />
-                    {t('secondaryCta')}
-                  </span>
-                </Link>
-              </div>
-
-              {/* Quick Info */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 mt-8 text-sm text-gray-500">
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-primary" />
-                  <span className="font-medium">{BUSINESS_INFO.hours.weekdays}</span>
-                </div>
-                <div className="hidden sm:block w-1 h-1 rounded-full bg-gray-300"></div>
-                <a href={`tel:${BUSINESS_INFO.contact.whatsapp}`} className="flex items-center gap-2 hover:text-primary transition-colors">
-                  <Phone className="w-4 h-4 text-primary" />
-                  <span className="font-medium">{BUSINESS_INFO.contact.phone}</span>
-                </a>
-              </div>
-
-              {/* Stats */}
-              <div className="flex flex-wrap justify-center lg:justify-start gap-6 md:gap-10 pt-8">
-                {heroStats.map((stat, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5 + index * 0.1 }}
-                    className="flex items-center gap-3"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                      <stat.icon className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <div className="text-xl md:text-2xl font-bold text-gray-900 leading-tight">{stat.value}</div>
-                      <div className="text-[10px] md:text-xs font-bold text-gray-500 uppercase tracking-[0.05em]">{t(stat.labelKey)}</div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
+    <section className="bg-[#fdf7ef] pt-[76px] text-[#402522] md:pt-[90px]">
+      <div className="mx-auto grid max-w-[1328px] items-center gap-9 px-5 py-8 sm:px-10 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:py-14">
+        <div className="text-center lg:text-left">
+          <div className="flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[.18em] text-[#82552b] lg:justify-start">
+            <MapPin size={16} aria-hidden /> Thergaon, Pune
           </div>
-
-          {/* Right Content - Hero Image */}
-          <div className="relative mt-12 lg:mt-0">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1, ease: "easeOut" }}
-              className="relative z-10"
-            >
-              {/* Main Image Frame - Pro Style */}
-              <div className="relative rounded-[3rem] overflow-hidden shadow-[0_30px_80px_rgba(212,175,55,0.25)] aspect-[4/5] md:aspect-square max-w-[500px] mx-auto border-[6px] border-white ring-4 ring-primary/20 backdrop-blur-sm group">
-                <Image
-                  src={heroContent.image.src}
-                  alt={heroContent.image.alt}
-                  fill
-                  className="object-cover object-center transform group-hover:scale-105 transition-transform duration-[2s] ease-in-out"
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  priority
-                />
-
-                {/* Pro Glossy Overlays */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
-
-                {/* Sheen Effect */}
-                <div className="absolute -inset-full top-0 block h-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent to-white opacity-20 group-hover:animate-shine" />
-
-                {/* Google review reference */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 1.2 }}
-                  className="absolute bottom-6 left-6 right-6 bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-xl"
-                >
-                  <a
-                    href={BUSINESS_INFO.maps.reviews}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-3 text-sm font-bold text-gray-900 transition-colors hover:text-primary"
-                  >
-                    <span>{tReviews('read')}</span>
-                    <ExternalLink className="w-4 h-4 text-primary" aria-hidden="true" />
-                  </a>
-                </motion.div>
-              </div>
-
-              {/* Animated Floating Elements */}
-              {floatingCards.map((card, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, x: index === 0 ? -50 : 50. }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 1, duration: 0.8 }}
-                  className={`absolute ${index === 0 ? '-bottom-4 -left-4' : '-top-8 -right-4'
-                    } bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-2xl z-20 hidden md:block border border-gray-50 max-w-[200px]`}
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-gradient-to-br from-primary/20 to-primary/10 rounded-2xl flex items-center justify-center text-primary shadow-inner">
-                      {iconMap[card.icon]}
-                    </div>
-                    <div>
-                      <div className="font-bold text-gray-900 text-sm leading-tight">{t(card.titleKey)}</div>
-                      <div className="text-[9px] font-bold text-gray-500 uppercase tracking-widest mt-1">{t(card.subtitleKey)}</div>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-
-              {/* Decorative Circle */}
-              <div className="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] border border-primary/10 rounded-full animate-[spin_30s_linear_infinite]" />
-              <div className="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] h-[140%] border border-primary/5 rounded-full animate-[spin_40s_linear_infinite_reverse]" />
-            </motion.div>
+          <h1 className="mt-5 text-[clamp(2.7rem,6.2vw,5.55rem)] leading-[1.09] font-medium tracking-[-.05em] text-[#41211f]">
+            {locale === 'en' ? <>Where <em className="text-[#9a572b]">Beauty</em><br /> Meets Artistry</> : t('title')}
+          </h1>
+          <p className="mx-auto mt-5 max-w-[510px] text-[15px] leading-relaxed text-[#654f4a] sm:text-lg lg:mx-0">{t('description')}</p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-5 sm:gap-7 lg:justify-start">
+            <Link href="/contact#booking" className="inline-flex items-center gap-3 rounded-full bg-[#672c33] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#481d23]">
+              {t('cta')} <ArrowUpRight size={18} aria-hidden />
+            </Link>
+            <Link href={heroContent.cta.secondary.href} className="border-b border-[#9a572b] py-2 text-sm font-semibold hover:text-[#9a572b]">
+              {t('secondaryCta')}
+            </Link>
+          </div>
+          <div className="mt-8 hidden flex-wrap items-center gap-6 text-sm text-[#634640] lg:flex">
+            <span className="flex items-center gap-2"><Clock size={16} aria-hidden />{BUSINESS_INFO.hours.weekdays}</span>
+            <a href={`tel:${BUSINESS_INFO.contact.whatsapp}`} className="flex items-center gap-2 hover:underline">
+              <Phone size={16} aria-hidden />{BUSINESS_INFO.contact.phone}
+            </a>
           </div>
         </div>
+        <div className="mx-auto w-full max-w-[590px]">
+          {service && (
+            <div aria-live="polite">
+              <div className="relative aspect-[1.16] overflow-hidden rounded-t-[46%] rounded-b-xl bg-[#ead9c6] lg:aspect-[1.03]">
+                <Image src={service.image} alt={service.name} sizes="(max-width: 780px) 90vw, 590px"
+                  fill priority className="object-cover object-[center_36%]" />
+                <div className="pointer-events-none absolute inset-2 rounded-t-[46%] rounded-b-lg border border-white/65" />
+              </div>
+              <div className="mt-4 flex items-center gap-3">
+                <Link className="group min-w-0 flex-1" href={`/contact?service=${service.id}#booking`}>
+                  <span className="flex items-center gap-2 text-base font-semibold group-hover:underline sm:text-lg">
+                    {service.name} <ArrowUpRight aria-hidden className="size-4 shrink-0" />
+                  </span>
+                  <span className="mt-1 block text-sm text-[#735347]">{service.price} · {service.duration}</span>
+                </Link>
+                <button type="button" className="grid size-11 shrink-0 place-items-center rounded-full border border-[#b99274] hover:bg-white" aria-label={t('previous')}
+                  onClick={() => setIndex((index + featured.length - 1) % featured.length)}><ArrowLeft size={18} /></button>
+                <button type="button" className="grid size-11 shrink-0 place-items-center rounded-full border border-[#b99274] hover:bg-white" aria-label={t('next')}
+                  onClick={() => setIndex((index + 1) % featured.length)}><ArrowRight size={18} /></button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-
-      {/* Elegant Scroll Indicator */}
-      <motion.div
-        animate={{ y: [0, 10, 0] }}
-        transition={{ repeat: Infinity, duration: 2 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden md:flex flex-col items-center gap-2">
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-400">{t('scroll')}</span>
-        <div className="w-px h-12 bg-gradient-to-b from-primary to-transparent" />
-      </motion.div>
+      <div className="border-t border-[#e8dac6] bg-[#f8efdf]">
+        <div className="mx-auto flex max-w-[1250px] flex-wrap items-center justify-center gap-x-10 gap-y-4 px-5 py-6 text-sm lg:justify-between">
+          <div className="flex flex-wrap items-center justify-center gap-4 text-xs lg:hidden">
+            <span>{BUSINESS_INFO.hours.weekdays}</span>
+            <a href={`tel:${BUSINESS_INFO.contact.whatsapp}`}>{BUSINESS_INFO.contact.phone}</a>
+          </div>
+          <span className="hidden text-xs font-semibold uppercase tracking-[.16em] xl:block">{t('tagline')}</span>
+          <span><strong className="mr-1 text-xl">{BUSINESS_STATS.totalServices}</strong> {t('stats.servicesLabel')}</span>
+          <span><strong className="mr-1 text-xl">{BUSINESS_STATS.yearsOfExperience}</strong> {t('stats.yearsLabel')}</span>
+          <a className="inline-flex items-center gap-2 font-semibold hover:underline" href={BUSINESS_INFO.maps.reviews} target="_blank" rel="noopener noreferrer">
+            {tReviews('read')} <ArrowUpRight size={16} aria-hidden />
+          </a>
+        </div>
+      </div>
     </section>
   )
 }

@@ -17,7 +17,8 @@ export default function LanguageSwitcher() {
 
     const handleLanguageChange = (newLocale: string) => {
         const newPath = pathname.replace(`/${locale}`, `/${newLocale}`);
-        router.push(newPath || `/${newLocale}`);
+        const { search, hash } = window.location;
+        router.push(`${newPath}${search}${hash}`);
     };
 
     const languages = [
@@ -30,10 +31,10 @@ export default function LanguageSwitcher() {
     if (!mounted) {
         return (
             <div className="flex items-center gap-1 bg-gray-100/50 backdrop-blur-sm rounded-full p-1 border border-gray-100 opacity-50">
-                <div className="p-1 px-2 text-primary">
+                <div className="hidden sm:block p-1 px-2 text-primary">
                     <Globe className="w-3.5 h-3.5" />
                 </div>
-                <div className="px-2.5 py-1 text-[10px] font-black rounded-full bg-primary text-black shadow-sm">
+                <div className="px-2 py-1.5 text-[11px] font-black rounded-full bg-[#672c33] text-white shadow-sm">
                     EN
                 </div>
             </div>
@@ -42,15 +43,15 @@ export default function LanguageSwitcher() {
 
     return (
         <div className="flex items-center gap-1 bg-gray-100/50 backdrop-blur-sm rounded-full p-1 border border-gray-100">
-            <div className="p-1 px-2 text-primary">
+            <div className="hidden sm:block p-1 px-2 text-primary">
                 <Globe className="w-3.5 h-3.5" />
             </div>
             {languages.map((lang) => (
                 <button
                     key={lang.code}
                     onClick={() => handleLanguageChange(lang.code)}
-                    className={`px-2.5 py-1 text-[10px] font-black rounded-full transition-all ${locale === lang.code
-                        ? 'bg-primary text-black shadow-sm'
+                    className={`px-2 py-1.5 text-[11px] font-black rounded-full transition-all ${locale === lang.code
+                        ? 'bg-[#672c33] text-white shadow-sm'
                         : 'text-gray-500 hover:text-gray-900 hover:bg-gray-200/50'
                         }`}
                 >

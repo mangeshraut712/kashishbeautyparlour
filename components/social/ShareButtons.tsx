@@ -73,10 +73,10 @@ export default function ShareButtons({
 
     if (variant === 'floating') {
         return (
-            <div className={`fixed bottom-24 left-6 z-40 ${className}`}>
+            <div className={`fixed bottom-[calc(10px+env(safe-area-inset-bottom))] left-1 lg:bottom-6 lg:left-6 z-[41] ${className}`}>
                 <button
                     onClick={handleNativeShare}
-                    className="w-14 h-14 gold-gradient text-black rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110"
+                    className="w-11 h-11 lg:w-14 lg:h-14 bg-white text-[#672c33] border border-[#e8dac6] rounded-full shadow-md flex items-center justify-center transition-all hover:scale-110"
                     aria-label="Share"
                 >
                     <Share2 className="w-6 h-6" />

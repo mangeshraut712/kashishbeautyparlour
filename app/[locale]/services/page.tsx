@@ -2,7 +2,7 @@
 
 import { Link } from '@/i18n/routing'
 import Image from 'next/image'
-import { Clock, Star, Sparkles, ArrowRight } from 'lucide-react'
+import { Clock, Sparkles, ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { services, serviceCategories } from '@/lib/data/services'
@@ -16,15 +16,37 @@ export default function ServicesPage() {
   const tCommon = useTranslations('Common')
   const locale = useLocale()
 
-  const filteredServices = selectedCategory === 'All'
-    ? services
-    : services.filter(service => service.category === selectedCategory)
+  const [query, setQuery] = useState('')
+  const [budget, setBudget] = useState('')
+  const categoryMap: Record<string, string> = {
+    'All': t('categories.all'),
+    'Bridal & Events': t('categories.bridal'),
+    'Hair Care': t('categories.hair'),
+    'Facial & Skin': t('categories.skin'),
+    'Makeup': t('categories.makeup'),
+    'Spa & Wellness': t('categories.spa'),
+    'Combo Packages': t('categories.combo'),
+    'Nails': t('categories.nails'),
+    'Waxing & Threading': t('categories.waxing'),
+  }
+  const getCategoryTranslation = (category: string) => categoryMap[category] || category
+
+  const terms = query.trim().toLowerCase().split(/\s+/)
+  const filteredServices = services.filter(service => {
+    if (selectedCategory !== 'All' && service.category !== selectedCategory) return false
+    if (budget && Number(service.price.replace(/[^0-9]/g, '')) > Number(budget)) return false
+    const searchable = [
+      service.name, service.description, service.category, getCategoryTranslation(service.category),
+      ...(service.features || []),
+    ].join(' ').toLowerCase()
+    return terms.every(term => searchable.includes(term))
+  })
 
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: { staggerChildren: 0.1 }
+      transition: { staggerChildren: 0.01 }
     }
   }
 
@@ -33,116 +55,63 @@ export default function ServicesPage() {
     visible: { opacity: 1, y: 0 }
   }
 
-  // Category translation map
-  const getCategoryTranslation = (category: string) => {
-    const categoryMap: Record<string, string> = {
-      'All': t('categories.all'),
-      'Bridal & Events': t('categories.bridal'),
-      'Hair Care': t('categories.hair'),
-      'Facial & Skin': t('categories.skin'),
-      'Makeup': t('categories.makeup'),
-      'Spa & Wellness': t('categories.spa'),
-      'Combo Packages': t('categories.combo'),
-      'Nails': t('categories.nails'),
-      'Waxing & Threading': t('categories.waxing'),
-    }
-    return categoryMap[category] || category
-  }
-
   return (
     <div className="min-h-screen bg-white">
-      {/* Hero Section */}
-      <section className="pt-28 pb-16 bg-white relative overflow-hidden">
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            {/* Text Content */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-center lg:text-left"
-            >
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-6 luxury-badge">
-                <Sparkles className="w-4 h-4 text-primary" />
-                <span className="text-primary font-bold text-xs uppercase tracking-[0.2em]">
-                  {t('pageTagline')}
-                </span>
-              </div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-4">
-                <span className="text-gray-900">Premium Beauty </span>
-                <span className="gold-text-hero">Services</span>
-              </h1>
-              <p className="text-gray-600 text-lg font-medium max-w-xl mx-auto lg:mx-0 mb-8">
-                {t('pageDescription')}
-              </p>
-              <div className="flex flex-wrap justify-center lg:justify-start gap-4">
-                <Link
-                  href="/contact#booking"
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 gold-gradient text-black rounded-full font-bold shadow-lg hover:shadow-xl transition-all"
-                >
-                  <Sparkles className="w-5 h-5" />
-                  {tCommon('bookNow')}
-                </Link>
-              </div>
-            </motion.div>
-
-            {/* Hero Image */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2 }}
-              className="relative hidden lg:block"
-            >
-              <div className="relative h-[450px] rounded-3xl overflow-hidden shadow-2xl">
-                <Image
-                  src="/images/services/party-makeup.png"
-                  alt="Professional Beauty Services"
-                  fill
-                  className="object-cover"
-                  sizes="50vw"
-                  priority
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
-              </div>
-              {/* Floating Badge */}
-              <div className="absolute -bottom-4 -left-4 bg-white rounded-2xl shadow-xl p-4 border border-gray-100">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
-                    <Star className="w-6 h-6 text-primary fill-primary" />
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold text-gray-900">50+</p>
-                    <p className="text-sm text-gray-500">Services</p>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
+      <section className="bg-[#fdf7ef] pt-28 pb-10 text-center">
+        <div className="container mx-auto px-5">
+          <p className="mb-4 text-xs font-semibold tracking-[.16em] text-[#805126] uppercase">
+            {t('pageTagline')}
+          </p>
+          <h1 className="text-4xl font-medium text-[#41211f] sm:text-6xl">{t('pageTitle')}</h1>
+          <p className="mt-4 text-[#654f4a]">{t('pageDescription')}</p>
+          <Link href="/contact#booking" className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#672c33] px-6 py-3 text-sm font-semibold text-white">
+            <Sparkles size={16} />{tCommon('bookNow')}
+          </Link>
         </div>
       </section>
 
-      {/* Services Section */}
-      <section className="py-16 bg-white">
+      <section className="py-10 bg-white">
         <div className="container mx-auto px-4">
+          <div className="mx-auto mb-6 grid max-w-3xl gap-3 sm:grid-cols-[2fr_1fr]">
+            <input type="search" aria-label={t('search')} placeholder={t('search')}
+              className="min-w-0 rounded-xl border border-[#cfbdaf] p-3 text-base text-gray-900"
+              value={query} onChange={event => setQuery(event.target.value)} />
+            <select aria-label={t('budget')} className="rounded-xl border border-[#cfbdaf] bg-white p-3 text-base text-gray-900"
+              value={budget} onChange={event => setBudget(event.target.value)}>
+              <option value="">{t('anyBudget')}</option>
+              {[500,1000,2000,5000,15000].map(price => <option value={price} key={price}>
+                {t('budget')} ₹{price.toLocaleString('en-IN')}
+              </option>)}
+            </select>
+          </div>
           {/* Category Filter */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex flex-wrap justify-center gap-3 mb-16"
+            className="flex flex-wrap justify-center gap-2 mb-6"
           >
             {serviceCategories.map((category) => (
               <button
                 key={category}
+                aria-pressed={selectedCategory === category}
                 onClick={() => setSelectedCategory(category)}
-                className={`px-6 py-3 rounded-full font-bold text-sm uppercase tracking-widest transition-all duration-500 btn-premium ${selectedCategory === category
-                  ? 'gold-gradient text-black shadow-xl shadow-primary/30 glow-gold'
-                  : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200 hover:border-primary/30 hover:shadow-lg'
-                  }`}
+                className={`rounded-full border px-4 py-2.5 text-sm font-medium transition ${selectedCategory === category
+                  ? 'border-[#672c33] bg-[#672c33] text-white'
+                  : 'border-[#d9cabb] bg-white text-gray-700 hover:bg-[#fdf7ef]'
+                }`}
               >
                 {getCategoryTranslation(category)}
               </button>
             ))}
           </motion.div>
 
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 text-sm text-gray-700">
+            <p role="status">{filteredServices.length ? t('count', { count: filteredServices.length }) : t('empty')}</p>
+            <button type="button" className="py-2 font-semibold text-[#672c33] underline"
+              onClick={() => { setBudget(''); setQuery(''); setSelectedCategory('All') }}>
+              {t('reset')}
+            </button>
+          </div>
           {/* Services Grid */}
           <motion.div
             variants={containerVariants}
@@ -183,7 +152,7 @@ export default function ServicesPage() {
 
                   <div className="flex items-center justify-between mb-6 pb-6 border-b border-gray-100">
                     <div>
-                      <div className="text-2xl font-bold gold-text">
+                      <div className="text-2xl font-bold text-[#805126]">
                         {service.price}
                       </div>
                       <div className="flex items-center gap-2 text-gray-500 text-xs font-medium mt-1">
@@ -191,18 +160,13 @@ export default function ServicesPage() {
                         {service.duration}
                       </div>
                     </div>
-                    <div className="flex">
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} className="w-4 h-4 fill-primary text-primary" />
-                      ))}
-                    </div>
                   </div>
 
                   {/* Features */}
                   <div className="mb-6 flex-grow">
                     <h4 className="font-bold text-gray-900 text-xs uppercase tracking-widest mb-3">{tCommon('includes')}:</h4>
                     <ul className="space-y-2">
-                      {service.features?.slice(0, 3).map((feature, index) => (
+                      {service.features?.map((feature, index) => (
                         <li key={index} className="flex items-center gap-3 text-sm text-gray-600 font-medium">
                           <div className="w-1.5 h-1.5 bg-primary rounded-full flex-shrink-0"></div>
                           {feature}
@@ -211,10 +175,10 @@ export default function ServicesPage() {
                     </ul>
                   </div>
 
-                  <div className="flex gap-3 items-center">
+                  <div className="flex flex-col gap-4 items-center">
                     <Link
-                      href="/contact#booking"
-                      className="flex-1 gold-gradient text-black py-4 rounded-xl font-bold transition-all duration-500 flex items-center justify-center gap-2 group-hover:shadow-lg group-hover:shadow-primary/20"
+                      href={`/contact?service=${service.id}#booking`}
+                      className="w-full bg-[#672c33] text-white py-4 rounded-xl font-bold transition-all duration-500 flex items-center justify-center gap-2 group-hover:shadow-lg group-hover:shadow-primary/20"
                     >
                       {tCommon('bookNow')}
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

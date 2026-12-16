@@ -38,6 +38,9 @@ export default function BookingCalendar() {
     const locale = useLocale()
 
     useEffect(() => {
+        const requested = new URLSearchParams(window.location.search).get('service')
+        const match = services.find(service => service.id === requested)
+        if (match) setSelectedService(match.name)
         setIsMounted(true)
         setCurrentMonth(new Date())
     }, [])
@@ -58,6 +61,18 @@ export default function BookingCalendar() {
             window.removeEventListener('focus', refresh)
         }
     }, [selectedDate, selectedTime])
+
+    const changeService = (name: string) => {
+        setSelectedService(name)
+        setSelectedStaff(null)
+
+        // Keep the current choice in the booking link when changing languages.
+        const url = new URL(window.location.href)
+        const selected = services.find(service => service.name === name)
+        if (selected) url.searchParams.set('service', selected.id)
+        else url.searchParams.delete('service')
+        window.history.replaceState(null, '', url)
+    }
 
     // Get days in month
     const getDaysInMonth = (date: Date) => {
@@ -136,23 +151,23 @@ export default function BookingCalendar() {
     return (
         <div className="bg-white rounded-[2rem] shadow-xl border border-gray-100 overflow-hidden">
             {/* Header */}
-            <div className="bg-luxury-dark text-white p-6">
+            <div className="bg-[#56282d] text-white p-5">
                 <div className="flex items-center gap-3 mb-2">
                     <Calendar className="w-6 h-6 text-primary" />
-                    <h2 className="text-xl font-heading font-bold">{t('title')}</h2>
+                    <h2 className="text-xl font-heading font-bold text-white">{t('title')}</h2>
                 </div>
-                <p className="text-white/50 text-sm">{t('subtitle')}</p>
+                <p className="text-white/90 text-sm">{t('subtitle')}</p>
 
                 {/* Progress Steps */}
                 <div className="flex items-center gap-2 mt-4">
                     {[1, 2, 3, 4].map((s) => (
                         <div key={s} className="flex items-center">
-                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${step >= s ? 'bg-primary text-black' : 'bg-white/10 text-white/40'
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${step >= s ? 'bg-primary text-black' : 'bg-white/15 text-white'
                                 }`}>
                                 {step > s ? <Check className="w-4 h-4" /> : s}
                             </div>
                             {s < 4 && (
-                                <div className={`w-8 h-0.5 ${step > s ? 'bg-primary' : 'bg-white/10'}`} />
+                                <div className={`w-5 sm:w-8 h-0.5 ${step > s ? 'bg-primary' : 'bg-white/10'}`} />
                             )}
                         </div>
                     ))}
@@ -174,7 +189,7 @@ export default function BookingCalendar() {
                                 <select
                                     id="booking-service"
                                     value={selectedService}
-                                    onChange={(e) => setSelectedService(e.target.value)}
+                                    onChange={event => changeService(event.target.value)}
                                     className="w-full px-4 py-3 bg-gray-50 border border-gray-200 text-gray-900 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                 >
                                     <option value="">{t('chooseServicePlaceholder')}</option>
