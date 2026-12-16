@@ -117,7 +117,7 @@ export default function FestivalOfferPopup() {
                         {/* Close Button */}
                         <button
                             onClick={handleClose}
-                            className="absolute top-4 right-4 z-10 w-10 h-10 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition-colors"
+                            className="absolute top-4 right-4 z-20 w-11 h-11 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition-colors"
                             aria-label={t('close')}
                         >
                             <X className="w-5 h-5 text-white" />

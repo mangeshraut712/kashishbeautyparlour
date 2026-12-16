@@ -186,27 +186,33 @@
   }
 
   h1 {
-    font-size: clamp(2rem, 5vw, 4rem);
+    font-size: clamp(1.75rem, 5vw, 4rem);
+    line-height: 1.1;
   }
 
   h2 {
     font-size: clamp(1.5rem, 4vw, 3rem);
+    line-height: 1.15;
   }
 
   h3 {
     font-size: clamp(1.25rem, 3vw, 2rem);
+    line-height: 1.2;
   }
 
   h4 {
     font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+    line-height: 1.3;
   }
 
   h5 {
     font-size: clamp(1rem, 2vw, 1.25rem);
+    line-height: 1.4;
   }
 
   h6 {
     font-size: clamp(0.875rem, 1.5vw, 1rem);
+    line-height: 1.4;
   }
 
   p {
@@ -882,4 +888,36 @@ button:enabled {
   html {
     scroll-padding-bottom: calc(74px + env(safe-area-inset-bottom));
   }
+}
+
+/* Mobile defaults stay in the base layer so intentional gallery crops,
+   calendar-cell sizes and fixed navigation offsets keep their utilities. */
+@layer base {
+  @media (max-width: 480px) {
+    h1 { font-size: clamp(1.75rem, 8vw, 2.5rem); letter-spacing: -.02em; }
+    h2 { font-size: clamp(1.5rem, 6vw, 2rem); }
+    h3 { font-size: clamp(1.25rem, 5vw, 1.75rem); }
+    button, a[role="button"], .btn { min-height: 44px; }
+    .container { padding-inline: 1rem; }
+    main > section { padding-block: 2.5rem; }
+    main > section:first-of-type { padding-block: 1.5rem 2rem; }
+    .grid { gap: .75rem; }
+    .modal-content { padding: 1.25rem; }
+    p { font-size: .9375rem; line-height: 1.6; }
+  }
+  @media (max-width: 375px) {
+    h1 { font-size: 1.625rem; }
+    h2 { font-size: 1.375rem; }
+    .container { padding-inline: .875rem; }
+    main > section { padding-block: 2rem; }
+    .grid { gap: .5rem; }
+  }
+  @media (max-width: 932px) and (orientation: landscape) {
+    main > section { padding-block: 2rem; }
+    h1 { font-size: 2rem; }
+    .decorative { display: none; }
+  }
+}
+@media (max-width: 480px) {
+  input, textarea, select { font-size: 16px; }
 }

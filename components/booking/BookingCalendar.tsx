@@ -420,6 +420,7 @@ export default function BookingCalendar() {
                             {/* Booking Summary */}
                             <div className="bg-gray-50 rounded-xl p-4 mb-6 border border-gray-200">
                                 <h4 className="font-bold text-gray-900 mb-3">{t('bookingSummary')}</h4>
+                                <p className="mb-3 text-sm text-gray-700">{t('draftNotice')}</p>
                                 <div className="space-y-2 text-sm">
                                     <div className="flex justify-between">
                                         <span className="text-gray-500">{t('summaryLabels.service')}</span>

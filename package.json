@@ -1,7 +1,7 @@
 {
   "name": "kashish-beauty-parlour",
   "version": "2.0.0",
-  "description": "Website for Kashish Beauty Parlour and Training Center in Thergaon, Pune \u2014 booking, services, and training.",
+  "description": "Website for Kashish Beauty Parlour and Training Center in Thergaon, Pune — booking, services, and training.",
   "private": true,
   "homepage": "https://mangeshraut712.github.io/kashishbeautyparlour/",
   "scripts": {
@@ -23,7 +23,9 @@
     "clean": "rm -rf .next out node_modules/.cache",
     "clean:all": "rm -rf .next out node_modules",
     "deploy:preview": "vercel",
-    "deploy:prod": "vercel --prod"
+    "deploy:prod": "vercel --prod",
+    "test:e2e": "E2E_TELEMETRY_DISABLED=1 e2e run",
+    "test:e2e:ci": "npm run build && npm run test:e2e"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -47,6 +49,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@e2e-dev/web": "0.17.2",
     "@next/bundle-analyzer": "^15.5.7",
     "@swc/helpers": "^0.5.18",
     "@types/body-parser": "^1.19.6",
@@ -63,8 +66,10 @@
     "@types/serve-static": "^2.2.0",
     "autoprefixer": "^10.4.16",
     "baseline-browser-mapping": "^2.11.25",
+    "e2e": "0.26.1",
     "eslint": "^9.37.0",
     "eslint-config-next": "^15.5.4",
+    "playwright": "1.65.1",
     "postcss": "^8.5.23",
     "tailwindcss": "^4.1.14",
     "typescript": "5.9.3"

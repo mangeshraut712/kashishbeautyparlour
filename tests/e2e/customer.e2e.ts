@@ -1,0 +1,148 @@
+import { test } from '@e2e-dev/web';
+import { expect } from 'e2e';
+import { services, serviceCategories } from '../../lib/data/services';
+import { courses } from '../../lib/data/training';
+
+test('every treatment filter shows exactly its catalog entries and booking handoff', async ({ app, screen, browser }) => {
+  await app.open('/kashishbeautyparlour/en/services/');
+  for (const category of serviceCategories) {
+    const labels: Record<string, string> = { 'Bridal & Events': 'Bridal & Wedding', 'Facial & Skin': 'Skin Care & Facials', 'Nails': 'Nail Art' };
+    await screen.getByRole('button', labels[category] ?? category, { exact: true }).click();
+    const expected = category === 'All' ? services : services.filter(s => s.category === category);
+    for (const service of expected) await expect(browser.locator(`[id="${service.id}"] h3`)).toHaveText(service.name);
+    await expect(browser.locator('main h3')).toHaveCount(expected.length);
+  }
+  await expect(browser.locator('a[href*="contact"]')).not.toHaveCount(0);
+});
+
+test('training syllabus, price and enrollment lead to booking', async ({ app, screen, browser }) => {
+  await app.open('/kashishbeautyparlour/en/training/');
+  for (const course of courses) await expect(screen.getByRole('heading', course.title, { exact: true })).toBeVisible();
+  await expect(screen.getByText('₹60,000', { exact: true })).toBeVisible();
+  await browser.locator('main a[href*="contact/#booking"]').first().click();
+  await expect(browser).toHaveURL(/\/en\/contact\/#booking$/);
+});
+
+test('gallery filter, lightbox navigation and escape return to gallery', async ({ app, screen, browser }) => {
+  await app.open('/kashishbeautyparlour/en/gallery/');
+  await screen.getByRole('button', 'Makeup', { exact: true }).click();
+  await browser.locator('main .grid.grid-cols-2 > div').last().click();
+  await expect(screen.getByRole('button', 'Close modal')).toBeVisible();
+  await screen.getByRole('button', 'Next image').click();
+  await screen.getByRole('button', 'Previous image').click();
+  await browser.keyboard.press('Escape');
+  await expect(screen.getByRole('button', 'Close modal')).not.toBeVisible();
+});
+
+test('language switching preserves service route and catalog', async ({ app, screen, browser }) => {
+  await app.open('/kashishbeautyparlour/en/services/');
+  await screen.getByRole('button', 'हिं', { exact: true }).click();
+  await expect(browser).toHaveURL('/kashishbeautyparlour/hi/services/');
+  await expect(screen.getByRole('heading', services[0].name, { exact: true })).toBeVisible();
+  await screen.getByRole('button', 'म', { exact: true }).click();
+  await expect(browser).toHaveURL('/kashishbeautyparlour/mr/services/');
+});
+
+test('chat uses local catalog and provides service answer', async ({ app, screen, browser }) => {
+  await app.open('/kashishbeautyparlour/en/');
+  await screen.getByRole('button', 'Open chat assistant').click();
+  await browser.locator('input').last().fill('What are your bridal makeup prices?');
+  await screen.getByRole('button', 'Send message').click();
+  await expect(browser.locator('body')).toContainText('15,000');
+  await screen.getByRole('button', 'Close chat').click();
+  await expect(screen.getByRole('button', 'Open chat assistant')).toBeVisible();
+});
+
+test('contact validates fields and preserves input while preparing an unsent draft', async ({ app, browser }) => {
+  await app.open('/kashishbeautyparlour/en/contact/');
+  await browser.locator('#firstName').fill('Synthetic');
+  await browser.locator('#phone').fill('9000000000');
+  await browser.locator('#service').selectOption({ index: 1 });
+  await browser.locator('#message').fill('Synthetic test inquiry; no delivery requested.');
+  await browser.locator('form button[type="submit"]').click();
+  await expect(browser.locator('body')).toContainText('It has not been sent yet');
+  await expect(browser.locator('#firstName')).toHaveValue('Synthetic');
+  await expect(browser.locator('form a[href*="Synthetic"]')).toHaveCount(1);
+  await browser.locator('#firstName').fill('Updated');
+  await expect(browser.locator('form a[href*="Synthetic"]')).toHaveCount(0);
+});
+
+test('static site does not accept contacts, payment or chat posts', async ({ app }) => {
+  for (const path of ['/api/contact', '/api/payment/order', '/api/payment/verify', '/api/chat']) {
+    const res = await fetch(`${app.baseUrl}/kashishbeautyparlour${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' });
+    expect(res.status).toBe(405);
+  }
+});
+
+for (const width of [375, 1440]) {
+  test(`navigation and overflow ${width}px`, async ({ app, screen, browser }) => {
+    await browser.setViewport({ width, height: 900 });
+    await app.open('/kashishbeautyparlour/en/');
+    expect(await browser.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    if (width === 375) await screen.getByRole('button', 'Toggle menu').click();
+    await browser.locator('a[href="/kashishbeautyparlour/en/services/"]:visible').first().press('Enter');
+    await expect(browser).toHaveURL('/kashishbeautyparlour/en/services/');
+    await expect(screen.getByRole('heading', services[0].name, { exact: true })).toBeVisible();
+    expect(await browser.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await app.screenshot(`services-${width}px`);
+  });
+}
+
+test('booking covers full catalog, date staff time summary and honest draft completion', async ({ app, browser }) => {
+  await app.open('/kashishbeautyparlour/en/contact/#booking');
+  const calendar = browser.locator('#booking');
+  await expect(browser.locator('#booking select option')).toHaveCount(services.length + 1);
+  await browser.locator('#booking select').selectOption({ index: 1 });
+  await calendar.getByRole('button', 'Next month').click();
+  await browser.locator('#booking button[aria-pressed]:enabled').first().click();
+  await calendar.getByRole('button', 'Continue', { exact: true }).click();
+  await expect(browser.locator('#booking-service')).toHaveCount(0);
+  await calendar.getByRole('button', 'Continue', { exact: true }).click();
+  await calendar.getByRole('button', /10:00/).first().click();
+  await calendar.getByRole('button', 'Continue', { exact: true }).click();
+  await browser.locator('#booking-name').fill('Synthetic Customer');
+  await browser.locator('#booking-phone').fill('9000000000');
+  await expect(calendar).toContainText(services[0].name);
+  await expect(browser.locator('#booking a[href*="Synthetic"]')).toHaveCount(1);
+  await expect(calendar).toContainText('No appointment is reserved.');
+});
+
+test('bridal inquiry is explicitly an unsent draft and calculators update totals', async ({ app, screen, browser }) => {
+  await app.open('/kashishbeautyparlour/en/bridal/');
+  await expect(screen.getByRole('link', 'Request payment details')).toHaveAttribute('href', '/kashishbeautyparlour/en/contact/');
+  await screen.getByRole('button', /Mehendi Ceremony Look/).click();
+  await expect(browser.locator('body')).toContainText('₹28,000');
+  await browser.locator('#bridal-name').fill('Synthetic Bride');
+  await browser.locator('#bridal-phone').fill('9000000000');
+  await browser.locator('#bridal-date').fill(`${new Date().getFullYear() + 1}-12-20`);
+  await screen.getByRole('button', 'Bridal Makeup (Maharashtrian)', { exact: true }).click();
+  await screen.getByRole('button', 'Prepare Bridal Inquiry Draft').click();
+  await expect(screen.getByRole('heading', 'Your Bridal Inquiry Draft')).toBeVisible();
+  await expect(browser.locator('body')).toContainText('Your details have not been sent or saved.');
+});
+
+test('blog filters and article reader preserve selected content', async ({ app, screen, browser }) => {
+  await app.open('/kashishbeautyparlour/en/blog/');
+  await screen.getByRole('button', 'Makeup', { exact: true }).click();
+  await browser.locator('main a[href*="/blog/"]').first().click();
+  await expect(browser).toHaveURL(/\/en\/blog\/\d+\/$/);
+  await expect(screen.getByRole('heading', 'How to Choose the Right Foundation for Your Skin Type')).toBeVisible();
+  await expect(browser.locator('main')).toContainText('skin');
+});
+
+test('missing routes give a usable home recovery', async ({ app, browser }) => {
+  await app.open('/kashishbeautyparlour/en/not-a-real-route/');
+  await expect(browser.locator('body')).toContainText('404');
+  await browser.locator('a[href="/kashishbeautyparlour/en/"]').first().click();
+  await expect(browser).toHaveURL('/kashishbeautyparlour/en/');
+});
+
+test('service search can recover from an empty price filter and prefill the booking request', async ({ app, screen, browser }) => {
+  await app.open('/kashishbeautyparlour/en/services/');
+  await screen.getByRole('searchbox').fill('gold');
+  await screen.getByLabel('Maximum price').selectOption({ index: 1 });
+  await expect(browser.locator('main')).toContainText('No matching services');
+  await screen.getByRole('button', 'Reset filters').click();
+  await browser.locator('#gold-facial a[href*="service=gold-facial"]').first().click();
+  await expect(browser.locator('#booking-service')).toHaveValue('Gold Radiance Facial');
+});

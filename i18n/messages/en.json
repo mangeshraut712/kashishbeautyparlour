@@ -316,6 +316,7 @@
         "staticNotice": "This website cannot reserve a time or confirm availability. Send your request on WhatsApp and the team will confirm it there.",
         "previousMonth": "Previous month",
         "nextMonth": "Next month",
+        "draftNotice": "Your details have not been sent or saved. No appointment is reserved.",
         "bookingSummary": "Booking Summary",
         "summaryLabels": {
             "service": "Service",

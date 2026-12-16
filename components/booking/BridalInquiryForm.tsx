@@ -115,10 +115,10 @@ export default function BridalInquiryForm() {
                     <MessageCircle className="w-12 h-12 text-white" />
                 </div>
                 <h2 className="text-3xl font-heading font-bold text-gray-900 mb-4">
-                    Bridal inquiry ready to send
+                    Your Bridal Inquiry Draft
                 </h2>
                 <p className="text-gray-500 mb-6 max-w-md mx-auto">
-                    This static site cannot submit bridal inquiries. Open WhatsApp and send the prepared message to request availability.
+                    Your details have not been sent or saved. Open WhatsApp and send the prepared message to request availability.
                 </p>
                 <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
                     <a
@@ -363,7 +363,7 @@ export default function BridalInquiryForm() {
                 >
                     <>
                         <MessageCircle className="w-5 h-5" />
-                        Prepare WhatsApp Inquiry
+                        Prepare Bridal Inquiry Draft
                     </>
                 </button>
 

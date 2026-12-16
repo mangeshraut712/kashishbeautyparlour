@@ -5,7 +5,7 @@ export default function NotFound() {
     <html lang="en">
       <body>
         <main style={{ fontFamily: 'system-ui, sans-serif', padding: '4rem 1.5rem', textAlign: 'center' }}>
-          <h1>Page not found</h1>
+          <h1>404 · Page not found</h1>
           <p>The page you requested is not available.</p>
           <p>
             <Link href="/en/">Return to Kashish Beauty Parlour</Link>
