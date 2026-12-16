@@ -18,11 +18,27 @@ export default function ServicesPage() {
 
   const [query, setQuery] = useState('')
   const [budget, setBudget] = useState('')
+  const categoryMap: Record<string, string> = {
+    'All': t('categories.all'),
+    'Bridal & Events': t('categories.bridal'),
+    'Hair Care': t('categories.hair'),
+    'Facial & Skin': t('categories.skin'),
+    'Makeup': t('categories.makeup'),
+    'Spa & Wellness': t('categories.spa'),
+    'Combo Packages': t('categories.combo'),
+    'Nails': t('categories.nails'),
+    'Waxing & Threading': t('categories.waxing'),
+  }
+  const getCategoryTranslation = (category: string) => categoryMap[category] || category
+
   const terms = query.trim().toLowerCase().split(/\s+/)
   const filteredServices = services.filter(service => {
     if (selectedCategory !== 'All' && service.category !== selectedCategory) return false
     if (budget && Number(service.price.replace(/[^0-9]/g, '')) > Number(budget)) return false
-    const searchable = [service.name, service.description, service.category, ...(service.features || [])].join(' ').toLowerCase()
+    const searchable = [
+      service.name, service.description, service.category, getCategoryTranslation(service.category),
+      ...(service.features || []),
+    ].join(' ').toLowerCase()
     return terms.every(term => searchable.includes(term))
   })
 
@@ -37,22 +53,6 @@ export default function ServicesPage() {
   const itemVariants = {
     hidden: { opacity: 0, y: 30 },
     visible: { opacity: 1, y: 0 }
-  }
-
-  // Category translation map
-  const getCategoryTranslation = (category: string) => {
-    const categoryMap: Record<string, string> = {
-      'All': t('categories.all'),
-      'Bridal & Events': t('categories.bridal'),
-      'Hair Care': t('categories.hair'),
-      'Facial & Skin': t('categories.skin'),
-      'Makeup': t('categories.makeup'),
-      'Spa & Wellness': t('categories.spa'),
-      'Combo Packages': t('categories.combo'),
-      'Nails': t('categories.nails'),
-      'Waxing & Threading': t('categories.waxing'),
-    }
-    return categoryMap[category] || category
   }
 
   return (

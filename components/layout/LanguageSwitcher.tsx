@@ -17,7 +17,8 @@ export default function LanguageSwitcher() {
 
     const handleLanguageChange = (newLocale: string) => {
         const newPath = pathname.replace(`/${locale}`, `/${newLocale}`);
-        router.push(newPath || `/${newLocale}`);
+        const { search, hash } = window.location;
+        router.push(`${newPath}${search}${hash}`);
     };
 
     const languages = [

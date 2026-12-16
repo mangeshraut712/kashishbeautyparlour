@@ -99,7 +99,7 @@ export default function AIChatbot() {
                         initial={{ opacity: 0, y: 100, scale: 0.8 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 100, scale: 0.8 }}
-                        className="fixed bottom-5 right-[5vw] md:right-6 w-[90vw] md:w-[400px] h-[600px] max-h-[80vh] bg-white rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.15)] z-[60] flex flex-col overflow-hidden border border-gray-100"
+                        className="fixed bottom-5 lg:bottom-24 lg:max-h-[calc(100dvh-7rem)] right-[5vw] md:right-6 w-[90vw] md:w-[400px] h-[600px] max-h-[80vh] bg-white rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.15)] z-[60] flex flex-col overflow-hidden border border-gray-100"
                     >
                         {/* Header */}
                         <div className="p-6 gold-gradient text-black flex items-center justify-between">

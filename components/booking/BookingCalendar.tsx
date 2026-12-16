@@ -62,6 +62,18 @@ export default function BookingCalendar() {
         }
     }, [selectedDate, selectedTime])
 
+    const changeService = (name: string) => {
+        setSelectedService(name)
+        setSelectedStaff(null)
+
+        // Keep the current choice in the booking link when changing languages.
+        const url = new URL(window.location.href)
+        const selected = services.find(service => service.name === name)
+        if (selected) url.searchParams.set('service', selected.id)
+        else url.searchParams.delete('service')
+        window.history.replaceState(null, '', url)
+    }
+
     // Get days in month
     const getDaysInMonth = (date: Date) => {
         const year = date.getFullYear()
@@ -177,10 +189,7 @@ export default function BookingCalendar() {
                                 <select
                                     id="booking-service"
                                     value={selectedService}
-                                    onChange={(e) => {
-                                        setSelectedService(e.target.value)
-                                        setSelectedStaff(null)
-                                    }}
+                                    onChange={event => changeService(event.target.value)}
                                     className="w-full px-4 py-3 bg-gray-50 border border-gray-200 text-gray-900 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                 >
                                     <option value="">{t('chooseServicePlaceholder')}</option>
