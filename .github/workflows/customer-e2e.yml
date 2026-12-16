@@ -2,6 +2,8 @@ name: Customer E2E
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
   customers:
     runs-on: ubuntu-latest
