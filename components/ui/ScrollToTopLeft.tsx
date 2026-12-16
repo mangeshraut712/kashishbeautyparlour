@@ -41,7 +41,7 @@ export default function ScrollToTopLeft() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.5 }}
                     onClick={scrollToTop}
-                    className="fixed bottom-40 left-6 z-40 w-14 h-14 rounded-full gold-gradient text-black shadow-2xl flex items-center justify-center transition-all hover:scale-110"
+                    className="fixed bottom-24 left-6 z-40 w-14 h-14 rounded-full bg-[#f8efdf] text-[#672c33] shadow-md hidden lg:flex items-center justify-center transition-all hover:scale-110"
                     aria-label="Scroll to top"
                 >
                     <ChevronUp className="w-6 h-6" />

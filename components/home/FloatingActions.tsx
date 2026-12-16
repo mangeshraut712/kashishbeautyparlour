@@ -1,5 +1,6 @@
 'use client'
 
+import { Link } from '@/i18n/routing'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Phone, MessageSquare, X } from 'lucide-react'
@@ -16,7 +17,7 @@ export default function FloatingActions() {
     return (
         <>
             {/* Fixed Action Buttons - Right Side (phone toggle at bottom) */}
-            <div className="fixed bottom-24 right-6 z-50 flex flex-col items-end gap-3">
+            <div className="fixed bottom-6 right-6 z-50 hidden lg:flex flex-col items-end gap-3">
 
                 {/* Expanded Contact Actions */}
                 <AnimatePresence>
@@ -80,11 +81,11 @@ export default function FloatingActions() {
             </div>
 
             {/* Mobile Bottom Bar - Only visible on mobile */}
-            <div className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-white border-t border-gray-100 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] py-2 px-4">
-                <div className="flex items-center justify-around gap-2 max-w-lg mx-auto">
+            <div className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-white border-t border-gray-100 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] px-[50px]">
+                <div className="flex h-12 items-center justify-around gap-1 max-w-lg mx-auto">
                     <a
                         href={`tel:${BUSINESS_INFO.contact.whatsapp}`}
-                        className="flex-1 flex items-center justify-center gap-2 py-3 bg-blue-500 text-white rounded-xl font-bold text-sm"
+                        className="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#672c33] rounded-xl font-semibold text-[10px]"
                     >
                         <Phone className="w-4 h-4" />
                         {t('callUs')}
@@ -93,17 +94,17 @@ export default function FloatingActions() {
                         href={`https://wa.me/${BUSINESS_INFO.contact.whatsapp.replace('+', '')}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 flex items-center justify-center gap-2 py-3 bg-[#25D366] text-white rounded-xl font-bold text-sm"
+                        className="flex-1 flex flex-col items-center justify-center gap-1 py-1 text-[#14603e] rounded-xl font-semibold text-[10px]"
                     >
                         <MessageSquare className="w-4 h-4" />
                         {t('whatsApp')}
                     </a>
-                    <a
-                        href="#booking"
-                        className="flex-1 flex items-center justify-center gap-2 py-3 gold-gradient text-black rounded-xl font-bold text-sm"
+                    <Link
+                        href="/contact#booking"
+                        className="flex-1 flex items-center justify-center px-1 py-3 text-center bg-[#672c33] text-white rounded-full font-semibold text-xs"
                     >
                         {tCommon('bookNow')}
-                    </a>
+                    </Link>
                 </div>
             </div>
         </>

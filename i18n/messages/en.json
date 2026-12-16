@@ -1,5 +1,6 @@
 {
     "Common": {
+        "backToTop": "Back to top",
         "bookNow": "Book Now",
         "bookAppointment": "Book Appointment",
         "viewAll": "View All",
@@ -31,6 +32,8 @@
         "blog": "Blog"
     },
     "Hero": {
+        "previous": "Previous service",
+        "next": "Next service",
         "tagline": "Pune's Premier Beauty Destination",
         "title": "Where Beauty Meets Artistry",
         "description": "Experience premium beauty services at Kashish Beauty Parlour & Training Center. Professional makeup, hair styling, facials, and rejuvenating spa treatments tailored to your unique needs.",
@@ -58,6 +61,12 @@
         "session": "session"
     },
     "Services": {
+        "search": "Search services",
+        "budget": "Maximum price",
+        "anyBudget": "Any price",
+        "reset": "Reset filters",
+        "count": "{count} services",
+        "empty": "No matching services. Try a different category or budget.",
         "pageTagline": "Expert Craftsmanship",
         "pageTitle": "Our Services",
         "pageDescription": "Premium beauty services meticulously tailored to bring out your best self.",

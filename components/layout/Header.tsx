@@ -115,9 +115,9 @@ export default function Header() {
         />
 
         <div className="container mx-auto px-4 relative z-10">
-          <nav className="flex items-center justify-between">
+          <nav className="flex items-center justify-between gap-2">
             {/* Logo */}
-            <Link href="/" className="group flex items-center gap-2 md:gap-3">
+            <Link href="/" className="group flex items-center gap-1 sm:gap-3">
               <div className="relative flex-shrink-0">
                 <div className="absolute -inset-2 rounded-full bg-primary/20 blur-lg opacity-0 group-hover:opacity-100 transition-all duration-500" />
                 <Image
@@ -133,22 +133,22 @@ export default function Header() {
                 <span className="text-lg md:text-xl font-heading font-bold leading-none tracking-tight text-gray-900 transition-colors duration-500">
                   Kashish
                 </span>
-                <span className="text-[8px] md:text-[9px] uppercase tracking-[0.2em] font-bold text-primary transition-colors duration-500">
+                <span className="hidden min-[410px]:block max-w-[180px] text-[8px] md:text-[9px] uppercase tracking-[0.2em] font-bold text-primary transition-colors duration-500">
                   Beauty Parlour And Training Center
                 </span>
               </div>
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center rounded-full px-2 py-1.5 bg-gray-50/80 backdrop-blur-md border border-gray-100 transition-all duration-500">
+            <div className="hidden xl:flex items-center rounded-full px-2 py-1.5 bg-gray-50/80 backdrop-blur-md border border-gray-100 transition-all duration-500">
               {NAV_HREFS.map((link) => {
                 const isActive = isNavActive(currentPath, link.href)
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`relative px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.15em] rounded-full transition-all duration-300 ${isActive
-                      ? 'text-black bg-primary shadow-md'
+                    className={`relative px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.15em] rounded-full transition-all duration-300 ${isActive
+                      ? 'text-[#672c33] bg-[#f6e8db] shadow-sm'
                       : 'text-gray-600 hover:text-gray-900 hover:bg-gray-200/50'
                       }`}
                   >
@@ -159,11 +159,11 @@ export default function Header() {
             </div>
 
             {/* Desktop Right Actions */}
-            <div className="hidden md:flex items-center gap-4">
+            <div className="hidden xl:flex items-center gap-3">
               <LanguageSwitcher />
               <Link
                 href="/contact#booking"
-                className="group relative px-7 py-3 rounded-full font-bold text-xs uppercase tracking-widest overflow-hidden shadow-lg shadow-primary/10 hover:shadow-primary/20 transition-all"
+                className="group relative px-5 py-3 rounded-full font-bold text-xs uppercase tracking-widest overflow-hidden shadow-lg shadow-primary/10 hover:shadow-primary/20 transition-all"
               >
                 <div className="absolute inset-0 gold-gradient transition-transform duration-500 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -175,14 +175,14 @@ export default function Header() {
             </div>
 
             {/* Mobile Actions */}
-            <div className="lg:hidden flex items-center gap-2">
+            <div className="xl:hidden flex shrink-0 items-center gap-1">
               <div className="mr-1">
                 <LanguageSwitcher />
               </div>
               <button
                 ref={menuToggleRef}
                 onClick={() => isMenuOpen ? closeMenu() : setIsMenuOpen(true)}
-                className="p-3 rounded-xl text-gray-700 hover:bg-gray-100 transition-all duration-300"
+                className="shrink-0 p-2 rounded-xl text-gray-700 hover:bg-gray-100 transition-all duration-300"
                 aria-label="Toggle menu"
                 aria-expanded={isMenuOpen}
                 aria-controls="mobile-navigation"
@@ -209,7 +209,7 @@ export default function Header() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={closeMenu}
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 lg:hidden"
+              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 xl:hidden"
             />
 
             {/* Menu Panel */}
@@ -219,7 +219,7 @@ export default function Header() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="fixed top-0 right-0 bottom-0 w-[85%] max-w-sm bg-white z-50 lg:hidden shadow-2xl border-l border-gray-100"
+              className="fixed top-0 right-0 bottom-0 w-[85%] max-w-sm bg-white z-[60] xl:hidden shadow-2xl border-l border-gray-100"
               id="mobile-navigation"
               role="dialog"
               aria-modal="true"
@@ -278,6 +278,10 @@ export default function Header() {
                       )
                     })}
                   </ul>
+                  <button className="mt-4 w-full rounded-lg border border-gray-200 p-3 text-sm text-gray-700 lg:hidden" type="button"
+                    onClick={() => { closeMenu(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
+                    ↑ {tCommon('backToTop')}
+                  </button>
                 </div>
 
                 {/* Menu Footer */}

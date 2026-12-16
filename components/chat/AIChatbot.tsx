@@ -83,11 +83,11 @@ export default function AIChatbot() {
                         animate={{ scale: 1, opacity: 1 }}
                         exit={{ scale: 0, opacity: 0 }}
                         onClick={() => setIsOpen(true)}
-                        className="fixed bottom-44 right-6 w-14 h-14 rounded-full gold-gradient text-black shadow-2xl z-40 flex items-center justify-center hover:scale-110 transition-transform"
+                        className="fixed bottom-[calc(10px+env(safe-area-inset-bottom))] right-1 lg:bottom-24 lg:right-6 w-11 h-11 lg:w-14 lg:h-14 rounded-full bg-[#f8efdf] text-[#672c33] shadow-sm z-[41] flex items-center justify-center hover:scale-110 transition-transform"
                         aria-label="Open chat assistant"
                     >
                         <MessageSquare className="w-6 h-6" />
-                        <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary-dark rounded-full animate-ping" />
+
                     </motion.button>
                 )}
             </AnimatePresence>
@@ -99,7 +99,7 @@ export default function AIChatbot() {
                         initial={{ opacity: 0, y: 100, scale: 0.8 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 100, scale: 0.8 }}
-                        className="fixed bottom-6 right-6 w-[90vw] md:w-[400px] h-[600px] max-h-[80vh] bg-white rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.15)] z-50 flex flex-col overflow-hidden border border-gray-100"
+                        className="fixed bottom-5 right-[5vw] md:right-6 w-[90vw] md:w-[400px] h-[600px] max-h-[80vh] bg-white rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.15)] z-[60] flex flex-col overflow-hidden border border-gray-100"
                     >
                         {/* Header */}
                         <div className="p-6 gold-gradient text-black flex items-center justify-between">
