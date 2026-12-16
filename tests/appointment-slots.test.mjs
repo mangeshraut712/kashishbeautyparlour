@@ -45,3 +45,17 @@ test('a selection expires as the salon clock advances on the same day', () => {
   assert.equal(retainedTime(day, '10:00 AM', new Date('2026-12-02T09:59:00+05:30')), '10:00 AM')
   assert.equal(retainedTime(day, '10:00 AM', new Date('2026-12-02T10:01:00+05:30')), null)
 })
+
+test('rejects invalid times on future dates and invalid calendar values', () => {
+  const now = new Date('2026-12-02T09:00:00+05:30')
+  const tomorrow = new Date(2026, 11, 3)
+  for (const label of ['00:30 PM', '13:00 AM', '12:60 PM', '99:99 AM', 'invalid']) {
+    assert.equal(isSelectableSlot(tomorrow, label, now), false, label)
+    assert.equal(retainedTime(tomorrow, label, now), null)
+    assert.ok(Number.isNaN(minutesFromTimeLabel(label)))
+  }
+  assert.equal(isSelectableSlot(new Date(NaN), '10:00 AM', now), false)
+  assert.equal(isSelectableSlot(tomorrow, '10:00 AM', new Date(NaN)), false)
+  assert.equal(minutesFromTimeLabel('12:00 AM'), 0)
+  assert.equal(minutesFromTimeLabel('12:00 PM'), 720)
+})
