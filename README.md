@@ -2,7 +2,7 @@
   <img src="public/icon.png" alt="Kashish Beauty Parlour" width="120" height="120" style="border-radius: 50%;">
 </p>
 
-<h1 align="center">✨ Kashish Beauty Parlour & Training Center</h1>
+<h1 align="center">Kashish Beauty Parlour &amp; Training Center</h1>
 
 <p align="center">
   <strong>Premium Beauty Services • AI-Powered Support • Seamless Booking</strong>
@@ -31,6 +31,10 @@
 ---
 
 For men’s haircuts and beard grooming in Pimple Nilakh, visit [The Kohinoor AC Salon](https://kohinoor-hair-salon.pages.dev/). Contact each shop directly for its services and hours.
+
+Follow a service to its appointment form or browse the training pages. Use the documented customer journeys when checking a change.
+
+[Routes](app) · [Translations](i18n) · [Customer tests](docs/CUSTOMER_E2E.md)
 
 ## 📋 Overview
 
