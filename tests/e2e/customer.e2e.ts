@@ -146,3 +146,11 @@ test('service search can recover from an empty price filter and prefill the book
   await browser.locator('#gold-facial a[href*="service=gold-facial"]').first().click();
   await expect(browser.locator('#booking-service')).toHaveValue('Gold Radiance Facial');
 });
+
+test('root homepage language changes retain query and fragment', async ({ app, screen, browser }) => {
+  await app.open('/kashishbeautyparlour/?sample=1#main');
+  await screen.getByRole('button', 'हिं', { exact: true }).click();
+  await expect(browser).toHaveURL(/\/hi\/\?sample=1#main$/);
+  await screen.getByRole('button', 'म', { exact: true }).click();
+  await expect(browser).toHaveURL(/\/mr\/\?sample=1#main$/);
+});

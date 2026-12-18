@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useLocale } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
+import { withBasePath } from '@/lib/site';
 import { Globe } from 'lucide-react';
 
 export default function LanguageSwitcher() {
@@ -16,8 +17,13 @@ export default function LanguageSwitcher() {
     }, []);
 
     const handleLanguageChange = (newLocale: string) => {
-        const newPath = pathname.replace(`/${locale}`, `/${newLocale}`);
         const { search, hash } = window.location;
+        // The export copies the English page to / without a locale or router payload.
+        if (pathname === '/' || pathname === '') {
+            window.location.assign(withBasePath(`/${newLocale}/${search}${hash}`));
+            return;
+        }
+        const newPath = pathname.replace(`/${locale}`, `/${newLocale}`);
         router.push(`${newPath}${search}${hash}`);
     };
 
