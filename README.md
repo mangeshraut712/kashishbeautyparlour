@@ -38,13 +38,13 @@ Follow a service to its appointment form or browse the training pages. Use the d
 
 ## 📋 Overview
 
-**Kashish Beauty Parlour & Training Center** is a production-ready website for Pune's premier beauty salon located in Thergaon. Built with cutting-edge web technologies, it delivers an exceptional user experience with AI-powered customer support, real-time booking, secure payments, and multilingual support.
+**Kashish Beauty Parlour & Training Center** is a multilingual static site for exploring treatments, training and prices. Visitors prepare appointment requests for WhatsApp and confirm availability with the salon.
 
 ### 🎯 Key Highlights
 
 - 🤖 **AI Chatbot** - Built-in rule-based smart assistant for 24/7 customer support
-- 📅 **Smart Booking** - Interactive calendar-based appointment scheduling
-- 💳 **Secure Payments** - Razorpay & UPI integration with EMI options
+- 📅 **Smart Booking** - Prepare an appointment request
+- 💳 **Secure Payments** - UPI app handoff and QR code
 - 🌐 **Multilingual** - Full support for English, Hindi & Marathi
 - 📱 **PWA Ready** - Installable progressive web app
 - ⚡ **Lightning Fast** - 95+ Lighthouse performance score
@@ -94,18 +94,13 @@ Framed captures of the live site (current UI).
 - Interactive calendar interface
 - Service selection with dynamic pricing
 - Staff/beautician selection
-- Real-time availability checking
-- WhatsApp & email confirmations
-- Booking history tracking
+- Local date and time checks. The salon confirms the appointment after the visitor sends the prepared message.
 
 ### 💳 Payment Integration
 
-- **Razorpay** gateway integration
-- **UPI** direct payments
-- **EMI options** for premium packages
-- Secure transaction handling
-- Automated invoice generation
-- Payment verification system
+The public contact page displays a UPI QR code and opens a UPI app. This handoff does not confirm settlement or reserve an appointment.
+
+The separate Razorpay server examples under `server/api/payment/` are outside the static export. They require a server deployment and a test account for provider testing. The order handler accepts decimal rupee amounts with at most two decimal places. Signature verification alone does not create an invoice or update a booking.
 
 ### 🌐 Internationalization (i18n)
 
@@ -173,13 +168,13 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### Environment Variables
 
-Create `.env.local` and add these required variables:
+The static preview runs without payment credentials. Use `.env.local` only for integrations you configure.
 
 ```env
 # Google Gemini (Optional, not used by the chatbot)
 # GOOGLE_GEMINI_API_KEY=your_gemini_api_key
 
-# Payments (Required)
+# Optional server integration only. Keep the secret on the server.
 NEXT_PUBLIC_RAZORPAY_KEY_ID=your_razorpay_key_id
 RAZORPAY_KEY_SECRET=your_razorpay_secret
 

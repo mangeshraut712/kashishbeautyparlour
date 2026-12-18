@@ -1,3 +1,4 @@
+import { toPaise } from '@/lib/payment-amount';
 import { NextResponse } from 'next/server';
 import Razorpay from 'razorpay';
 import { logger } from '@/lib/logger';
@@ -14,9 +15,9 @@ export async function POST(req: Request) {
         }
 
         const { amount, currency = 'INR', receipt } = body ?? {};
-        const numericAmount = Number(amount);
-        if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-            return NextResponse.json({ error: 'Amount must be a positive number' }, { status: 400 });
+        const paise = toPaise(amount);
+        if (paise === null) {
+            return NextResponse.json({ error: 'Use a positive amount with at most two decimal places' }, { status: 400 });
         }
 
         const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
         });
 
         const options = {
-            amount: Math.round(numericAmount * 100), // Razorpay expects paise
+            amount: paise,
             currency: typeof currency === 'string' ? currency : 'INR',
             receipt: typeof receipt === 'string' && receipt.trim() ? receipt : `receipt_${Date.now()}`,
         };

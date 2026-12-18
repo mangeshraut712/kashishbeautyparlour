@@ -83,26 +83,30 @@ export const useRazorpay = () => {
                 description: options.description,
                 order_id: order.id,
                 handler: async (response: RazorpaySuccessResponse) => {
-                    // 3. Verify payment on the server
-                    const verifyRes = await fetch('/api/payment/verify', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                            razorpay_order_id: response.razorpay_order_id,
-                            razorpay_payment_id: response.razorpay_payment_id,
-                            razorpay_signature: response.razorpay_signature,
-                        }),
-                    });
+                    try {
+                        // 3. Verify payment on the server
+                        const verifyRes = await fetch('/api/payment/verify', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                razorpay_order_id: response.razorpay_order_id,
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_signature: response.razorpay_signature,
+                            }),
+                        });
 
-                    const verifyData = await verifyRes.json();
+                        const verifyData = await verifyRes.json();
 
-                    if (verifyData.status === 'ok') {
-                        options.onSuccess?.(response);
-                    } else {
-                        options.onError?.(new Error('Payment verification failed'));
+                        if (!verifyRes.ok || verifyData?.status !== 'ok') {
+                            throw new Error('Payment verification failed');
+                        }
+                    } catch (error) {
+                        options.onError?.(error);
+                        return;
                     }
+                    options.onSuccess?.(response);
                 },
                 prefill: {
                     name: options.name,
