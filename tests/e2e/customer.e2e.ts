@@ -164,6 +164,42 @@ test('missing routes give a usable home recovery', async ({ app, browser }) => {
   await expect(browser).toHaveURL('/kashishbeautyparlour/en/');
 });
 
+test('service search accepts keyboard spellings without losing filters or the named treatment', async ({ app, screen, browser }) => {
+  await app.open('/kashishbeautyparlour/en/services/');
+  const search = screen.getByRole('searchbox');
+  const results = browser.locator('main h3');
+  await screen.getByRole('button', 'Hair Care', { exact: true }).click();
+  for (const term of ["L'", "L’", "L'Oréal", "L'Oreal", 'L’Oréal', 'loreal hair spa', 'L’Ore\u0301al']) {
+    await search.fill(term);
+    await expect(results).toHaveCount(1);
+    await expect(results).toHaveText("L'Oréal Hair Spa");
+  }
+  await screen.getByLabel('Maximum price').selectOption({ index: 1 });
+  await expect(results).toHaveCount(0);
+  await screen.getByLabel('Maximum price').selectOption({ index: 2 });
+  await expect(results).toHaveCount(1);
+  await expect(browser.locator('#hair-spa a[href*="service=hair-spa"]')).toBeVisible();
+  await search.fill('loreal waxing');
+  await expect(results).toHaveCount(0);
+  await screen.getByRole('button', 'Reset filters').click();
+  await search.fill('pre‑wedding shoot');
+  await expect(browser.locator('#pre-wedding-shoot h3')).toHaveText('Pre-Wedding Shoot Styling');
+});
+
+test('service search preserves vowel signs in localized category names', async ({ app, screen, browser }) => {
+  for (const [locale, category, differentVowel] of [
+    ['hi', 'हेयर केयर', 'हेयर कियर'],
+    ['mr', 'हेअर केअर', 'हेअर किअर'],
+  ]) {
+    await app.open('/kashishbeautyparlour/' + locale + '/services/');
+    const search = screen.getByRole('searchbox');
+    await search.fill(category);
+    await expect(browser.locator('main h3')).toHaveCount(services.filter(service => service.category === 'Hair Care').length);
+    await search.fill(differentVowel);
+    await expect(browser.locator('main h3')).toHaveCount(0);
+  }
+});
+
 test('service search can recover from an empty price filter and prefill the booking request', async ({ app, screen, browser }) => {
   await app.open('/kashishbeautyparlour/en/services/');
   await screen.getByRole('searchbox').fill('gold');
