@@ -1,0 +1,44 @@
+import { test } from '@e2e-dev/web';
+import { expect } from 'e2e';
+
+test('desktop navigation releases the mobile dialog and keyboard', async ({ app, screen, browser }) => {
+  await browser.setViewport({ width: 390, height: 800 });
+  await app.open('/kashishbeautyparlour/en/services/');
+  const toggle = screen.getByRole('button', 'Toggle menu');
+  const panel = browser.locator('#mobile-navigation');
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  await browser.setViewport({ width: 1200, height: 800 });
+  await expect(panel).toBeVisible();
+  await browser.setViewport({ width: 1360, height: 800 });
+  await expect(panel).toHaveCount(0);
+  const desktopLink = () => browser.evaluate(() => document.activeElement?.closest('header a')?.getAttribute('href') ?? null);
+  expect(await desktopLink()).toBe('/kashishbeautyparlour/en/');
+  await browser.keyboard.press('Tab');
+  expect(await desktopLink()).toBe('/kashishbeautyparlour/en/about/');
+  await browser.setViewport({ width: 390, height: 800 });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('Escape and history traversal release the menu and restore the toggle', async ({ app, screen, browser }) => {
+  await browser.setViewport({ width: 390, height: 800 });
+  await app.open('/kashishbeautyparlour/en/');
+  const toggle = screen.getByRole('button', 'Toggle menu');
+  const panel = browser.locator('#mobile-navigation');
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await browser.keyboard.press('Tab');
+  expect(await browser.evaluate(() => Boolean(document.activeElement?.closest('#mobile-navigation')))).toBe(false);
+  await expect(panel).toHaveCount(0);
+
+  await browser.evaluate(() => {
+    history.pushState(null, '', '?visit=1');
+    return null;
+  });
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  await browser.evaluate(() => { history.back(); return null; });
+  await expect(panel).toHaveCount(0);
+  expect(await browser.evaluate(() => document.activeElement?.getAttribute('aria-controls') ?? null)).toBe('mobile-navigation');
+});
