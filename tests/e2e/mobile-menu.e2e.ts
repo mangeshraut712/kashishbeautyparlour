@@ -42,3 +42,18 @@ test('Escape and history traversal release the menu and restore the toggle', asy
   await expect(panel).toHaveCount(0);
   expect(await browser.evaluate(() => document.activeElement?.getAttribute('aria-controls') ?? null)).toBe('mobile-navigation');
 });
+
+test('the close button restores focus before the next animation frame', async ({ app, screen, browser }) => {
+  await browser.setViewport({ width: 390, height: 800 });
+  await app.open('/kashishbeautyparlour/en/services/');
+  await screen.getByRole('button', 'Toggle menu').click();
+  await expect(screen.getByRole('button', 'Close menu')).toBeVisible();
+  expect(await browser.evaluate(async () => {
+    const button = document.querySelector<HTMLButtonElement>('[aria-label="Close menu"]');
+    if (!button) throw new Error('Missing close control');
+    button.focus();
+    button.click();
+    await Promise.resolve();
+    return document.activeElement?.getAttribute('aria-controls') ?? null;
+  })).toBe('mobile-navigation');
+});

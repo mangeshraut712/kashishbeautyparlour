@@ -106,8 +106,8 @@ export default function Header() {
   }, [isMenuOpen])
 
   const closeMenu = () => {
+    menuToggleRef.current?.focus({ preventScroll: true })
     setIsMenuOpen(false)
-    requestAnimationFrame(() => menuToggleRef.current?.focus())
   }
 
   // Prevent rendering dynamic path-dependent content until mounted
