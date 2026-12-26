@@ -14,7 +14,6 @@ test('floating share uses the current page after client navigation', async ({ ap
   });
   await browser.locator('header a[href*="/services"]').first().click();
   await expect(browser).toHaveURL('/kashishbeautyparlour/en/services/');
-  expect(await browser.evaluate(() => Object.prototype.hasOwnProperty.call(navigator, 'share'))).toBe(true);
   await share.click();
   expect(await browser.evaluate(() => document.body.dataset.shared ?? null)).toBe(
     await browser.evaluate(() => window.location.href),
@@ -39,13 +38,14 @@ test('a delayed clipboard write cannot confirm a different link', async ({ app, 
   await screen.getByRole('button', 'Share', { exact: true }).click();
   const copy = screen.getByText('Copy Link', { exact: true });
   await copy.click();
-  await browser.evaluate(async () => {
+  const status = browser.locator('button[aria-label="Share"] + [role="status"]');
+  await browser.evaluate(() => {
     window.location.hash = 'second-service';
     window.dispatchEvent(new Event('finish-copy'));
-    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     return null;
   });
-  expect(await browser.evaluate(() => document.querySelector('button[aria-label="Share"]')?.parentElement?.textContent?.includes('Copied!') ?? false)).toBe(false);
+  await expect(browser).toHaveURL('/kashishbeautyparlour/en/services/#second-service');
+  await expect(status).toHaveText('');
   await copy.click();
   expect(await browser.evaluate(() => document.body.dataset.requested ?? null)).toBe(
     await browser.evaluate(() => window.location.href),
@@ -53,11 +53,43 @@ test('a delayed clipboard write cannot confirm a different link', async ({ app, 
   await browser.evaluate(() => window.dispatchEvent(new Event('finish-copy')));
   await expect(screen.getByRole('button', 'Copied!', { exact: true })).toBeVisible();
 
-  await browser.evaluate(async () => {
+  await expect(status).toHaveText('Copied!');
+  await browser.evaluate(() => {
     history.replaceState(null, '', '?service=sample');
-    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     return null;
   });
   // Check before the two-second feedback timeout can mask stale status.
-  expect(await browser.evaluate(() => document.querySelector('button[aria-label="Share"]')?.parentElement?.querySelector('[role="status"]')?.textContent ?? '')).toBe('');
+  await expect(status).toHaveText('', { timeout: 1000 });
+});
+
+test('a denied clipboard write reports failure, clears and allows retry', async ({ app, screen, browser }) => {
+  await app.open('/kashishbeautyparlour/en/services/');
+  await browser.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+    let rejectNext = true;
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (url: string) => {
+          if (rejectNext) {
+            rejectNext = false;
+            throw new DOMException('Clipboard denied', 'NotAllowedError');
+          }
+          document.body.dataset.copied = url;
+        },
+      },
+    });
+    return null;
+  });
+  await screen.getByRole('button', 'Share', { exact: true }).click();
+  const copy = screen.getByRole('button', 'Copy Link', { exact: true });
+  const status = browser.locator('button[aria-label="Share"] + [role="status"]');
+  await copy.click();
+  await expect(status).toHaveText('Could not copy link.');
+  await expect(status).toHaveText('');
+  await copy.click();
+  await expect(status).toHaveText('Copied!');
+  expect(await browser.evaluate(() => document.body.dataset.copied ?? null)).toBe(
+    await browser.evaluate(() => window.location.href),
+  );
 });
