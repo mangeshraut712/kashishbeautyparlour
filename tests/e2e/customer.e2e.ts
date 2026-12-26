@@ -1,6 +1,7 @@
 import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
 import { services, serviceCategories } from '../../lib/data/services';
+import { galleryCategories, galleryImages } from '../../lib/data/gallery';
 import { courses } from '../../lib/data/training';
 
 test('every treatment filter shows exactly its catalog entries and booking handoff', async ({ app, screen, browser }) => {
@@ -34,12 +35,70 @@ test('training inquiry carries the syllabus title, fee and duration without send
 test('gallery filter, lightbox navigation and escape return to gallery', async ({ app, screen, browser }) => {
   await app.open('/kashishbeautyparlour/en/gallery/');
   await screen.getByRole('button', 'Makeup', { exact: true }).click();
-  await browser.locator('main .grid.grid-cols-2 > div').last().click();
-  await expect(screen.getByRole('button', 'Close modal')).toBeVisible();
-  await screen.getByRole('button', 'Next image').click();
-  await screen.getByRole('button', 'Previous image').click();
+  const makeup = galleryImages.filter(image => image.category === 'Makeup Looks');
+  const tiles = browser.locator('main button[aria-haspopup="dialog"] img');
+  await expect(tiles).toHaveCount(makeup.length);
+  // Tab from the selected category through the remaining filters into the gallery.
+  for (let i = galleryCategories.indexOf('Makeup Looks'); i < galleryCategories.length; i++) {
+    await browser.keyboard.press('Tab');
+  }
+  const focusedTile = () => browser.evaluate(() => document.activeElement?.querySelector('img')?.alt ?? null);
+  expect(await focusedTile()).toBe(makeup[0].alt);
+  const pageOverflow = () => browser.evaluate(() => getComputedStyle(document.documentElement).overflowY);
+  const beforeOpen = await pageOverflow();
+  await browser.keyboard.press('Enter');
+  const close = screen.getByRole('button', 'Close modal');
+  await expect(close).toBeVisible();
+  expect(await browser.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? null)).toBe('Close modal');
+  expect(await pageOverflow()).toBe('hidden');
+  await browser.setViewport({ width: 320, height: 640 });
+  const captionFits = await browser.evaluate(() => {
+    const alt = document.querySelector<HTMLImageElement>('dialog[open] img')?.alt;
+    const labels = Array.from(document.querySelectorAll('dialog[open] div'));
+    const title = labels.find(label => label.textContent === alt);
+    const count = labels.find(label => /^1 \/ \d+$/.test(label.textContent ?? ''));
+    if (!title || !count) throw new Error('Missing gallery caption or image count');
+    const caption = title.getBoundingClientRect();
+    const counter = count.getBoundingClientRect();
+    return caption.left >= 0 && counter.right <= window.innerWidth &&
+      (caption.right <= counter.left || caption.bottom <= counter.top);
+  });
+  expect(captionFits).toBe(true);
+
+  // Reopen before the browser dispatches the first dialog's queued close event.
+  const reopened = await browser.evaluate(async () => {
+    const dialog = document.querySelector<HTMLDialogElement>('dialog[open]');
+    const dismiss = dialog?.querySelector<HTMLButtonElement>('button[aria-label="Close modal"]');
+    if (!dialog || !dismiss) throw new Error('Expected an open gallery');
+    const closed = new Promise<void>(resolve => dialog.addEventListener('close', () => resolve(), { once: true }));
+    dismiss.click();
+    const tile = document.activeElement;
+    if (!(tile instanceof HTMLButtonElement) || !tile.matches('[aria-haspopup="dialog"]')) {
+      throw new Error('Gallery did not return focus to the thumbnail');
+    }
+    tile.click();
+    await closed;
+    return dialog.open;
+  });
+  expect(reopened).toBe(true);
+  await expect(close).toBeVisible();
+  expect(await browser.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? null)).toBe('Close modal');
+  await expect(browser.locator('dialog img')).toHaveAttribute('alt', makeup[0].alt);
+  await browser.keyboard.press('ArrowRight');
+  await expect(browser.locator('dialog img')).toHaveAttribute('alt', makeup[1].alt);
   await browser.keyboard.press('Escape');
-  await expect(screen.getByRole('button', 'Close modal')).not.toBeVisible();
+  await expect(close).not.toBeVisible();
+  expect(await focusedTile()).toBe(makeup[0].alt);
+  expect(await pageOverflow()).toBe(beforeOpen);
+
+  await tiles.last().click();
+  await screen.getByRole('button', 'Next image').click();
+  await expect(browser.locator('dialog img')).toHaveAttribute('alt', makeup[0].alt);
+  await screen.getByRole('button', 'Previous image').click();
+  await expect(browser.locator('dialog img')).toHaveAttribute('alt', makeup[makeup.length - 1].alt);
+  await close.click();
+  await expect(close).not.toBeVisible();
+  expect(await pageOverflow()).toBe(beforeOpen);
 });
 
 test('language switching preserves service route and catalog', async ({ app, screen, browser }) => {
