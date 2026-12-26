@@ -66,8 +66,12 @@ test('booking calendar uses the salon civil day across browser midnight and mont
     { zone: 'Asia/Tokyo', now: '2026-12-03T00:15:00+09:00', browser: [2026, 12, 3], salon: [2026, 12, 2], slot: '09:00 PM', expected: true },
     { zone: 'Asia/Tokyo', now: '2027-01-01T00:15:00+09:00', browser: [2027, 1, 1], salon: [2026, 12, 31], slot: '09:00 PM', expected: true },
     { zone: 'America/New_York', now: '2026-12-31T20:00:00-05:00', browser: [2026, 12, 31], salon: [2027, 1, 1], slot: '10:00 AM', expected: true },
+    // In these zones local midnight did not exist: the grid and cutoff must
+    // normalize to the same instant on Pune's civil day, even on a new month.
+    { zone: 'America/Asuncion', now: '2023-10-01T00:15:00+05:30', browser: [2023, 9, 30], salon: [2023, 10, 1], slot: '10:00 AM', expected: true, gridHour: 1 },
+    { zone: 'Africa/Cairo', now: '2026-04-24T00:15:00+05:30', browser: [2026, 4, 23], salon: [2026, 4, 24], slot: '10:00 AM', expected: true, gridHour: 1 },
   ]
-  for (const { zone, now, browser, salon, slot, expected } of cases) {
+  for (const { zone, now, browser, salon, slot, expected, gridHour = 0 } of cases) {
     const result = spawnSync(process.execPath, [
       '--no-warnings',
       '--experimental-strip-types',
@@ -83,6 +87,8 @@ test('booking calendar uses the salon civil day across browser midnight and mont
         const [year, month, day] = ${JSON.stringify(salon)}
         const selected = new Date(year, month - 1, day)
         const previous = new Date(year, month - 1, day - 1)
+        assert.equal(selected.getHours(), ${gridHour}, 'fixture exercises the expected local midnight normalization')
+        assert.equal(today.getTime(), selected.getTime(), 'cutoff and grid must represent the same instant')
         console.log(JSON.stringify({
           browser: civil(now),
           salon: civil(today),
