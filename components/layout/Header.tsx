@@ -51,7 +51,8 @@ export default function Header() {
     const desktop = window.matchMedia('(min-width: 80rem)')
     const dismiss = () => {
       const active = document.activeElement
-      if (active === document.body || menuPanelRef.current?.contains(active)) {
+      const hidingToggle = desktop.matches && active === menuToggleRef.current
+      if (active === document.body || hidingToggle || menuPanelRef.current?.contains(active)) {
         const target = desktop.matches ? desktopHomeRef : menuToggleRef
         target.current?.focus({ preventScroll: true })
       }

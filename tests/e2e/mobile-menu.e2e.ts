@@ -57,3 +57,32 @@ test('the close button restores focus before the next animation frame', async ({
     return document.activeElement?.getAttribute('aria-controls') ?? null;
   })).toBe('mobile-navigation');
 });
+
+test('desktop resize moves focus off the hidden toggle but leaves the logo focused', async ({ app, screen, browser }) => {
+  await browser.setViewport({ width: 390, height: 800 });
+  await app.open('/kashishbeautyparlour/en/services/');
+  const toggle = screen.getByRole('button', 'Toggle menu');
+  const panel = browser.locator('#mobile-navigation');
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  expect(await browser.evaluate(() => {
+    const target = document.querySelector<HTMLButtonElement>('[aria-label="Toggle menu"]')!;
+    target.focus();
+    return document.activeElement === target;
+  })).toBe(true);
+  await browser.setViewport({ width: 1360, height: 800 });
+  await expect(panel).toHaveCount(0);
+  expect(await browser.evaluate(() => document.activeElement === document.querySelector('header nav > div a[href="/kashishbeautyparlour/en/"]'))).toBe(true);
+
+  await browser.setViewport({ width: 390, height: 800 });
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  expect(await browser.evaluate(() => {
+    const target = document.querySelector<HTMLAnchorElement>('header a')!;
+    target.focus();
+    return document.activeElement === target;
+  })).toBe(true);
+  await browser.setViewport({ width: 1360, height: 800 });
+  await expect(panel).toHaveCount(0);
+  expect(await browser.evaluate(() => document.activeElement === document.querySelector('header a'))).toBe(true);
+});
