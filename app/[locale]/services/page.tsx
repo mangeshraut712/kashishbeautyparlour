@@ -10,6 +10,15 @@ import ShareButtons from '@/components/social/ShareButtons'
 import { useLocale, useTranslations } from 'next-intl'
 import { withBasePath } from '@/lib/site'
 
+function searchText(value: string) {
+  // Fold accents on Latin letters only. Hindi and Marathi vowel signs carry meaning.
+  return value.toLowerCase().normalize('NFD')
+    .replace(/([a-z])[\u0300-\u036f]+/g, '$1')
+    .replace(/’/g, "'")
+    .replace(/[‐‑]/g, '-')
+    .normalize('NFC')
+}
+
 export default function ServicesPage() {
   const [selectedCategory, setSelectedCategory] = useState('All')
   const t = useTranslations('Services')
@@ -31,15 +40,16 @@ export default function ServicesPage() {
   }
   const getCategoryTranslation = (category: string) => categoryMap[category] || category
 
-  const terms = query.trim().toLowerCase().split(/\s+/)
+  const terms = searchText(query.trim()).split(/\s+/)
   const filteredServices = services.filter(service => {
     if (selectedCategory !== 'All' && service.category !== selectedCategory) return false
     if (budget && Number(service.price.replace(/[^0-9]/g, '')) > Number(budget)) return false
-    const searchable = [
+    const searchable = searchText([
       service.name, service.description, service.category, getCategoryTranslation(service.category),
       ...(service.features || []),
-    ].join(' ').toLowerCase()
-    return terms.every(term => searchable.includes(term))
+    ].join(' '))
+    const plain = searchable.replace(/([a-z])'(?=[a-z])/g, '$1')
+    return terms.every(term => searchable.includes(term) || plain.includes(term))
   })
 
   const containerVariants = {
