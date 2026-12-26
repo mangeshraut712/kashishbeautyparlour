@@ -27,27 +27,28 @@ export default function ShareButtons({
     const [copied, setCopied] = useState(false)
     const [showMenu, setShowMenu] = useState(false)
     const [mounted, setMounted] = useState(false)
-    const [shareUrl, setShareUrl] = useState('')
 
     useEffect(() => {
         setMounted(true)
-        setShareUrl(url ? new URL(url, window.location.origin).href : window.location.href)
-    }, [url])
+    }, [])
+
+    // The floating button survives client navigation, including hash-only changes.
+    const currentShareUrl = () => url ? new URL(url, window.location.origin).href : window.location.href
 
     const shareText = `${title}${description ? ` - ${description}` : ''}`
 
     const handleWhatsAppShare = () => {
-        const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n\n${shareUrl}`)}`
+        const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n\n${currentShareUrl()}`)}`
         window.open(whatsappUrl, '_blank')
     }
 
     const handleFacebookShare = () => {
-        const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(shareText)}`
+        const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentShareUrl())}&quote=${encodeURIComponent(shareText)}`
         window.open(fbUrl, '_blank', 'width=600,height=400')
     }
 
     const handleCopyLink = async () => {
-        await navigator.clipboard.writeText(shareUrl)
+        await navigator.clipboard.writeText(currentShareUrl())
         setCopied(true)
         setTimeout(() => setCopied(false), 2000)
     }
@@ -58,7 +59,7 @@ export default function ShareButtons({
                 await navigator.share({
                     title,
                     text: description,
-                    url: shareUrl,
+                    url: currentShareUrl(),
                 })
             } catch {
                 setShowMenu(true)
