@@ -16,6 +16,9 @@ and mobile navigation in the available gold/light theme, booking date/staff/time
 bridal draft, wedding quote totals, payment inquiry links, search and reset, blog filters and reader, 404
 recovery.
 
+Service search checks include plain-keyboard and curly-apostrophe spellings of
+L’Oréal, a nonbreaking hyphen, and Hindi and Marathi vowel distinctions.
+
 Safety boundaries: only synthetic customer inputs. The export prepares a WhatsApp link locally.
 The loopback server rejects POSTs. Chat uses the deterministic in-browser
 catalog. Booking and bridal forms prepare unsent local drafts and explicitly
