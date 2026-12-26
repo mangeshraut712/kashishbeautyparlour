@@ -158,6 +158,11 @@
     text-size-adjust: 100%;
   }
 
+  /* Keep the opening thumbnail in view when the dialog returns focus. */
+  html:has(#gallery-lightbox[open]) {
+    overflow-y: hidden;
+  }
+
   body {
     background-color: var(--background);
     color: var(--foreground);

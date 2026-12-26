@@ -44,15 +44,19 @@ test('gallery filter, lightbox navigation and escape return to gallery', async (
   }
   const focusedTile = () => browser.evaluate(() => document.activeElement?.querySelector('img')?.alt ?? null);
   expect(await focusedTile()).toBe(makeup[0].alt);
+  const pageOverflow = () => browser.evaluate(() => getComputedStyle(document.documentElement).overflowY);
+  const beforeOpen = await pageOverflow();
   await browser.keyboard.press('Enter');
   const close = screen.getByRole('button', 'Close modal');
   await expect(close).toBeVisible();
   expect(await browser.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? null)).toBe('Close modal');
+  expect(await pageOverflow()).toBe('hidden');
   await browser.keyboard.press('ArrowRight');
   await expect(browser.locator('dialog img')).toHaveAttribute('alt', makeup[1].alt);
   await browser.keyboard.press('Escape');
   await expect(close).not.toBeVisible();
   expect(await focusedTile()).toBe(makeup[0].alt);
+  expect(await pageOverflow()).toBe(beforeOpen);
 
   await tiles.last().click();
   await screen.getByRole('button', 'Next image').click();
@@ -61,6 +65,7 @@ test('gallery filter, lightbox navigation and escape return to gallery', async (
   await expect(browser.locator('dialog img')).toHaveAttribute('alt', makeup[makeup.length - 1].alt);
   await close.click();
   await expect(close).not.toBeVisible();
+  expect(await pageOverflow()).toBe(beforeOpen);
 });
 
 test('language switching preserves service route and catalog', async ({ app, screen, browser }) => {

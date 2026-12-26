@@ -335,6 +335,7 @@ export default function GalleryPage() {
 
       {/* Image Modal/Lightbox */}
       <dialog
+        id="gallery-lightbox"
         ref={lightbox}
         aria-label={t('pageTitle')}
         onClose={() => setSelectedImageIndex(null)}
