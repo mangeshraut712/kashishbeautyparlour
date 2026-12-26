@@ -38,6 +38,12 @@ function salonClock(now: Date): { year: number; month: number; day: number; minu
     }
 }
 
+/** Represent Pune's current civil date in the browser-local calendar grid. */
+export function salonCalendarDay(now: Date = new Date()): Date {
+    const { year, month, day } = salonClock(now)
+    return new Date(year, month - 1, day)
+}
+
 function civilKey(year: number, month: number, day: number): number {
     return year * 10000 + month * 100 + day
 }

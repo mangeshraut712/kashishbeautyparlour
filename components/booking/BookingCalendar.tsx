@@ -5,7 +5,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Calendar, Clock, ChevronLeft, ChevronRight, Check, User, Phone } from 'lucide-react'
 import { services } from '@/lib/data/services'
-import { isSelectableSlot, retainedTime } from '@/lib/appointment-slots'
+import { isSelectableSlot, retainedTime, salonCalendarDay } from '@/lib/appointment-slots'
 import { staffDisplayName } from '@/lib/data/staff'
 import { buildWhatsAppLink } from '@/lib/whatsapp'
 import StaffSelection from './StaffSelection'
@@ -26,7 +26,7 @@ const timeSlots = [
 
 export default function BookingCalendar() {
     const [step, setStep] = useState(1)
-    const [currentMonth, setCurrentMonth] = useState(new Date())
+    const [currentMonth, setCurrentMonth] = useState(() => salonCalendarDay())
     const [selectedDate, setSelectedDate] = useState<Date | null>(null)
     const [selectedStaff, setSelectedStaff] = useState<string | null>(null)
     const [selectedTime, setSelectedTime] = useState<string | null>(null)
@@ -42,7 +42,7 @@ export default function BookingCalendar() {
         const match = services.find(service => service.id === requested)
         if (match) setSelectedService(match.name)
         setIsMounted(true)
-        setCurrentMonth(new Date())
+        setCurrentMonth(salonCalendarDay())
     }, [])
 
     useEffect(() => {
@@ -99,8 +99,7 @@ export default function BookingCalendar() {
     }
 
     const days = getDaysInMonth(currentMonth)
-    const today = new Date(now)
-    today.setHours(0, 0, 0, 0)
+    const today = salonCalendarDay(now)
 
     // Locale-aware date formatting
     const weekDays = useMemo(() => {
