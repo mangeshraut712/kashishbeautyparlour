@@ -48,9 +48,19 @@ function civilKey(year: number, month: number, day: number): number {
     return year * 10000 + month * 100 + day
 }
 
-export function isSelectableSlot(day: Date, timeLabel: string, now: Date): boolean {
+// Use the longer estimate for ranges. Pre-orders have no timed treatment.
+export function serviceMinutes(duration: string): number {
+    const match = /^(?:\d+(?:\.\d+)?-)?(\d+(?:\.\d+)?) (hours?|minutes?)$/.exec(duration)
+    return match ? Number(match[1]) * (match[2].startsWith('hour') ? 60 : 1) : 0
+}
+
+type ServiceWindow = { duration: string; closingTime: string }
+
+export function isSelectableSlot(day: Date, timeLabel: string, now: Date, service?: ServiceWindow): boolean {
     const slot = minutesFromTimeLabel(timeLabel)
     if (!Number.isFinite(slot) || !Number.isFinite(day.getTime()) || !Number.isFinite(now.getTime())) return false
+
+    if (service && slot + serviceMinutes(service.duration) > minutesFromTimeLabel(service.closingTime)) return false
 
     const salon = salonClock(now)
     const dayKey = civilKey(day.getFullYear(), day.getMonth() + 1, day.getDate())
@@ -61,8 +71,8 @@ export function isSelectableSlot(day: Date, timeLabel: string, now: Date): boole
     return slot >= salon.minutes
 }
 
-export function retainedTime(day: Date | null, time: string | null, now: Date): string | null {
+export function retainedTime(day: Date | null, time: string | null, now: Date, service?: ServiceWindow): string | null {
     if (!time) return null
-    if (!day || !isSelectableSlot(day, time, now)) return null
+    if (!day || !isSelectableSlot(day, time, now, service)) return null
     return time
 }

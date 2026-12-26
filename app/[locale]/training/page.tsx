@@ -1,6 +1,7 @@
 'use client';
 
 import { Link } from '@/i18n/routing'
+import { buildWhatsAppLink } from '@/lib/whatsapp'
 import Image from 'next/image'
 import { GraduationCap, Clock, Users, Award, CheckCircle, Sparkles, ArrowRight, BookOpen, Star } from 'lucide-react'
 import { courses, benefits } from '@/lib/data/training'
@@ -30,20 +31,19 @@ export default function TrainingPage() {
                 </span>
               </div>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold mb-6">
-                <span className="text-gray-900">Professional </span>
-                <span className="gold-text-hero">Beauty Academy</span>
+                {t('pageTitle')}
               </h1>
               <p className="text-lg md:text-xl text-gray-600 max-w-xl mx-auto lg:mx-0 font-medium mb-8">
                 {t('pageDescription')}
               </p>
               <div className="flex flex-wrap justify-center lg:justify-start gap-4">
-                <Link
-                  href="/contact#booking"
+                <a
+                  href="#courses"
                   className="inline-flex items-center justify-center gap-2 px-8 py-4 gold-gradient text-black rounded-full font-bold shadow-lg hover:shadow-xl transition-all"
                 >
                   <GraduationCap className="w-5 h-5" />
-                  Enroll Now
-                </Link>
+                  {t('trainingCourses')}
+                </a>
               </div>
             </motion.div>
 
@@ -83,7 +83,7 @@ export default function TrainingPage() {
       </section>
 
       {/* Training Courses Section */}
-      <section className="py-16 bg-white">
+      <section id="courses" className="scroll-mt-20 py-16 bg-white">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -98,7 +98,7 @@ export default function TrainingPage() {
               </span>
             </div>
             <h2 className="text-3xl md:text-5xl font-heading font-bold text-gray-900 mb-4">
-              {t('trainingCourses').split('Courses')[0]}<span className="gold-text-hero">Courses</span>
+              {t('trainingCourses')}
             </h2>
             <p className="text-gray-600 text-lg font-medium">
               {t('coursesDescription')}
@@ -116,7 +116,7 @@ export default function TrainingPage() {
             >
               {/* Course Image & Header */}
               <div className="relative">
-                <div className="h-64 md:h-80 relative overflow-hidden">
+                <div className="absolute inset-0 overflow-hidden">
                   <Image
                     src={course.image}
                     alt={course.title}
@@ -126,7 +126,7 @@ export default function TrainingPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 </div>
 
-                <div className="absolute bottom-0 left-0 right-0 p-8 md:p-10">
+                <div className="relative flex min-h-80 items-end bg-black/40 p-6 md:p-10">
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
                     <div>
                       <h3 className="text-3xl font-heading font-bold mb-2 text-white">
@@ -275,16 +275,23 @@ export default function TrainingPage() {
                   </div>
                 </div>
 
-                {/* Enroll Button */}
+                {/* Only the customer can send the prepared inquiry. */}
                 <div className="text-center">
-                  <Link
-                    href="/contact#booking"
-                    className="group inline-flex items-center gap-3 px-12 py-5 gold-gradient text-black font-bold rounded-full transition-all duration-500 transform hover:scale-105 shadow-xl hover:shadow-primary/30 text-lg"
+                  <a
+                    href={buildWhatsAppLink(t('inquiryMessage', {
+                      course: course.title,
+                      duration: course.duration,
+                      fee: course.price,
+                    }))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-3 px-5 py-4 md:px-12 gold-gradient text-black font-bold rounded-full transition-all duration-500 transform hover:scale-105 shadow-xl hover:shadow-primary/30 text-lg"
                   >
                     <GraduationCap className="w-6 h-6" />
-                    {tCommon('enrollNow')} - {course.price}
+                    {t('inquire')} · {course.price}
                     <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                  </Link>
+                  </a>
+                  <p className="mt-3 text-sm text-gray-700">{t('inquiryNotice')}</p>
                 </div>
               </div>
             </motion.div>
@@ -308,8 +315,7 @@ export default function TrainingPage() {
               </span>
             </div>
             <h2 className="text-3xl md:text-5xl font-heading font-bold text-gray-900 mb-4">
-              <span className="text-gray-900">Professional </span>
-              <span className="gold-text-hero">Expertise</span>
+              {t('whyChooseTraining')}
             </h2>
             <p className="text-gray-600 text-lg font-medium">
               {t('trainingBenefits')}
@@ -355,21 +361,20 @@ export default function TrainingPage() {
             viewport={{ once: true }}
           >
             <h2 className="text-3xl md:text-5xl font-heading font-bold mb-6">
-              <span className="text-gray-900">Start Your </span>
-              <span className="gold-text-hero">Beautiful Career</span>
+              {t('startCareer')}
             </h2>
             <p className="text-lg mb-10 max-w-2xl mx-auto text-gray-600 font-medium">
               {t('coursesDescription')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link
-                href="/contact#booking"
+              <a
+                href="#courses"
                 className="group inline-flex items-center justify-center gap-3 px-10 py-5 gold-gradient text-black rounded-full font-bold transition-all duration-500 transform hover:scale-105 shadow-2xl"
               >
                 <GraduationCap className="w-5 h-5" />
-                {t('enrollCourse')}
+                {t('trainingCourses')}
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Link>
+              </a>
               <Link
                 href="/contact"
                 className="inline-flex items-center justify-center gap-2 px-10 py-5 bg-white hover:bg-gray-50 text-gray-900 shadow-sm rounded-full font-bold transition-all duration-500 border border-gray-200"
