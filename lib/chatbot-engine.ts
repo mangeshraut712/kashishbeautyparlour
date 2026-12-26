@@ -2,7 +2,7 @@
 // No API keys required - fully offline intelligent assistant
 
 import { BUSINESS_INFO, BUSINESS_STATS } from './constants'
-import { PATTERNS } from './chatbot-patterns'
+import { PATTERNS, hairSpaPriceLanguage } from './chatbot-patterns'
 import { services } from './data/services'
 import { courses } from './data/training'
 import { chatServiceListsFrom, chatCourseQuotesFrom, priceHighlightsFrom } from './chatbot-catalog'
@@ -121,7 +121,15 @@ export class ChatbotEngine {
         let response: ChatbotResponse
 
         // Priority pattern matching
-        if (PATTERNS.greeting.test(normalizedMessage)) {
+        const language = hairSpaPriceLanguage(normalizedMessage)
+        const spa = language && services.find(service => service.id === 'hair-spa')
+        if (spa) {
+            response = {
+                message: language === 'mr'
+                    ? `${spa.name} ची किंमत ${spa.price} आहे.`
+                    : `${spa.name} की कीमत ${spa.price} है।`,
+            }
+        } else if (PATTERNS.greeting.test(normalizedMessage)) {
             response = this.getGreeting()
         } else if (PATTERNS.thanks.test(normalizedMessage)) {
             response = this.getThanksResponse()

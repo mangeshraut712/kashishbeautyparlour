@@ -19,3 +19,25 @@ test('the appointment calendar can request every catalog service', async () => {
   assert.deepEqual(missing, [], `booking list omitted ${missing.join(', ')}`)
   assert.equal(offered.length, services.length)
 })
+
+test('timed services fit through closing, including on future days and after changes', async () => {
+  const { isSelectableSlot, retainedTime, serviceMinutes, minutesFromTimeLabel } = await import('../lib/appointment-slots.ts')
+  const { BUSINESS_INFO } = await import('../lib/constants.ts')
+  const closingTime = BUSINESS_INFO.hours.weekdays.split(' - ')[1]
+  const now = new Date('2026-12-26T10:05:00+05:30')
+  const day = new Date(2026, 11, 27)
+  const spa = { duration: services.find(item => item.id === 'hair-spa').duration, closingTime }
+  assert.equal(isSelectableSlot(day, '09:00 PM', now, spa), true)
+  assert.equal(isSelectableSlot(day, '09:30 PM', now, spa), false)
+  assert.equal(retainedTime(day, '09:30 PM', now, spa), null)
+  assert.equal(isSelectableSlot(day, '09:30 PM', now, { duration: '30 minutes', closingTime }), true)
+  assert.equal(serviceMinutes('1.5 hours'), 90)
+  assert.equal(serviceMinutes('3-4 hours'), 240)
+  assert.equal(serviceMinutes('Pre-order'), 0)
+  for (const { duration } of services) {
+    if (duration !== 'Pre-order') assert.ok(serviceMinutes(duration) > 0, duration)
+  }
+  for (const hours of Object.values(BUSINESS_INFO.hours)) {
+    assert.equal(minutesFromTimeLabel(hours.split(' - ')[1]), 22 * 60)
+  }
+})

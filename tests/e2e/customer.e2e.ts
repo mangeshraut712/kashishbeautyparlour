@@ -15,12 +15,20 @@ test('every treatment filter shows exactly its catalog entries and booking hando
   await expect(browser.locator('a[href*="contact"]')).not.toHaveCount(0);
 });
 
-test('training syllabus, price and enrollment lead to booking', async ({ app, screen, browser }) => {
+test('training inquiry carries the syllabus title, fee and duration without sending', async ({ app, screen, browser }) => {
   await app.open('/kashishbeautyparlour/en/training/');
   for (const course of courses) await expect(screen.getByRole('heading', course.title, { exact: true })).toBeVisible();
   await expect(screen.getByText('₹60,000', { exact: true })).toBeVisible();
-  await browser.locator('main a[href*="contact/#booking"]').first().click();
-  await expect(browser).toHaveURL(/\/en\/contact\/#booking$/);
+  const inquiry = browser.locator('main a[href^="https://wa.me/"]').first();
+  const url = new URL((await inquiry.getAttribute('href'))!);
+  expect(url.pathname).toBe('/917276784825');
+  const draft = url.searchParams.get('text')!;
+  for (const value of [courses[0].title, courses[0].duration, courses[0].price]) {
+    expect(draft.includes(value)).toBe(true);
+  }
+  await expect(browser.locator('main')).toContainText('does not enroll you or take payment');
+  await app.open('/kashishbeautyparlour/mr/training/');
+  await expect(screen.getByRole('heading', 'प्रशिक्षण अभ्यासक्रम', { exact: true })).toBeVisible();
 });
 
 test('gallery filter, lightbox navigation and escape return to gallery', async ({ app, screen, browser }) => {
@@ -49,6 +57,9 @@ test('chat uses local catalog and provides service answer', async ({ app, screen
   await browser.locator('input').last().fill('What are your bridal makeup prices?');
   await screen.getByRole('button', 'Send message').click();
   await expect(browser.locator('body')).toContainText('15,000');
+  await browser.locator('input').last().fill('हेअर स्पाची किंमत किती आहे?');
+  await screen.getByRole('button', 'Send message').click();
+  await expect(browser.locator('body')).toContainText('ची किंमत ₹800 आहे');
   await screen.getByRole('button', 'Close chat').click();
   await expect(screen.getByRole('button', 'Open chat assistant')).toBeVisible();
 });
@@ -88,7 +99,7 @@ for (const width of [375, 1440]) {
   });
 }
 
-test('booking covers full catalog, date staff time summary and honest draft completion', async ({ app, browser }) => {
+test('booking covers full catalog, date staff time summary and honest draft completion', async ({ app, browser, screen }) => {
   await app.open('/kashishbeautyparlour/en/contact/#booking');
   const calendar = browser.locator('#booking');
   await expect(browser.locator('#booking select option')).toHaveCount(services.length + 1);
@@ -101,10 +112,26 @@ test('booking covers full catalog, date staff time summary and honest draft comp
   await calendar.getByRole('button', /10:00/).first().click();
   await calendar.getByRole('button', 'Continue', { exact: true }).click();
   await browser.locator('#booking-name').fill('Synthetic Customer');
-  await browser.locator('#booking-phone').fill('9000000000');
+  const phone = browser.locator('#booking-phone');
+  const request = browser.locator('#booking a[href*="Synthetic"]');
+  for (const invalid of ['123', '09876 54321', '+91 09000 00000']) {
+    await phone.fill(invalid);
+    await expect(phone).toHaveAttribute('aria-invalid', 'true');
+    await expect(browser.locator('#booking-phone-error')).toBeVisible();
+    await expect(request).toHaveCount(0);
+  }
+  await phone.fill('090000 00000');
+  await expect(request).toHaveAttribute('href', /Phone%3A%20%2B919000000000%0A/);
+  await phone.fill('+91 90000 00000');
+  await expect(phone).toHaveAttribute('aria-invalid', 'false');
+  await expect(calendar).toContainText(services[0].price);
+  await expect(calendar).toContainText(services[0].duration);
   await expect(calendar).toContainText(services[0].name);
-  await expect(browser.locator('#booking a[href*="Synthetic"]')).toHaveCount(1);
+  await expect(request).toHaveAttribute('href', /Phone%3A%20%2B919000000000%0A/);
   await expect(calendar).toContainText('No appointment is reserved.');
+  await screen.getByRole('button', 'म', { exact: true }).click();
+  await expect(phone).toHaveValue('+91 90000 00000');
+  await expect(request).toHaveAttribute('href', /Phone%3A%20%2B919000000000%0A/);
 });
 
 test('bridal inquiry is explicitly an unsent draft and calculators update totals', async ({ app, screen, browser }) => {

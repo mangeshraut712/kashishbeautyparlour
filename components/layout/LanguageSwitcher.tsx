@@ -23,6 +23,8 @@ export default function LanguageSwitcher() {
             window.location.assign(withBasePath(`/${newLocale}/${search}${hash}`));
             return;
         }
+        if (newLocale === locale) return;
+        window.dispatchEvent(new CustomEvent('booking:locale', { detail: newLocale }));
         const newPath = pathname.replace(`/${locale}`, `/${newLocale}`);
         router.push(`${newPath}${search}${hash}`);
     };

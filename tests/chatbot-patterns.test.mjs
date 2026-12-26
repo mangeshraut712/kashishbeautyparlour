@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-const { PATTERNS } = await import(new URL('../lib/chatbot-patterns.ts', import.meta.url))
+const { PATTERNS, hairSpaPriceLanguage } = await import(new URL('../lib/chatbot-patterns.ts', import.meta.url))
 
 test('spa questions are not captured by the hair intent', () => {
   for (const message of ['body spa', 'spa massage price', 'do you have a spa']) {
@@ -50,4 +50,12 @@ test('service names are not captured by unrelated substring intents', () => {
   assert.equal(PATTERNS.training.test('do you run classes'), true)
   assert.equal(PATTERNS.facial.test('face cleanup'), true)
   assert.equal(PATTERNS.facial.test('do you post on facebook'), false)
+})
+
+test('hair spa pricing recognizes Marathi and Hindi without diverting other inquiries', () => {
+  assert.equal(hairSpaPriceLanguage('हेअर स्पाची किंमत किती आहे?'), 'mr')
+  assert.equal(hairSpaPriceLanguage('हेयर स्पा की कीमत कितनी है?'), 'hi')
+  for (const message of ['How much is Loreal hair spa?', 'बॉडी स्पाची किंमत किती आहे?', 'हेअर स्पा बुक करा']) {
+    assert.equal(hairSpaPriceLanguage(message), null)
+  }
 })

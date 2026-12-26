@@ -182,6 +182,9 @@
         }
     },
     "Training": {
+        "inquire": "Ask on WhatsApp",
+        "inquiryMessage": "Hello, I am interested in {course} ({duration}, listed fee {fee}). Could you confirm the fee and next batch dates?",
+        "inquiryNotice": "Review and send the message in WhatsApp. This inquiry does not enroll you or take payment.",
         "pageTagline": "Professional Training",
         "pageTitle": "Master the Art of Beauty",
         "pageDescription": "Explore beauty training with practical sessions, professional equipment, and guidance from the team.",
@@ -205,6 +208,7 @@
         "getMoreInfo": "Get More Information"
     },
     "Contact": {
+        "faqTitle": "Frequently Asked Questions",
         "pageTagline": "Get In Touch",
         "pageTitle": "Contact Us",
         "pageDescription": "Book your appointment, ask questions, or simply say hello. We're here to help you look and feel your best.",
@@ -303,6 +307,11 @@
         "poweredBy": "Powered by Kashish AI"
     },
     "BookingCalendar": {
+        "phoneError": "Enter a 10-digit Indian mobile number, optionally starting with +91.",
+        "price": "Price",
+        "duration": "Duration",
+        "selectedDate": "Selected date",
+        "closingTime": "Please choose a time that allows the service to finish by 10 PM.",
         "title": "Request an Appointment",
         "subtitle": "Select your preferred date and time",
         "selectService": "Select Service",

@@ -32,3 +32,10 @@ export const PATTERNS = {
     // About
     about: /(about|who|experience|owner|meena|founder)/i,
 }
+
+export function hairSpaPriceLanguage(message: string): 'mr' | 'hi' | null {
+    if (!/(?:हेअर|हेयर|hair)\s*(?:स्पा|spa)/i.test(message)) return null
+    if (/किंमत|दर किती|किती रुपये/.test(message)) return 'mr'
+    if (/कीमत|क़ीमत|कितन[ेीा] रुपये|दाम/.test(message)) return 'hi'
+    return null
+}

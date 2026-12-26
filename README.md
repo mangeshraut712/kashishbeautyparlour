@@ -94,7 +94,9 @@ Framed captures of the live site (current UI).
 - Interactive calendar interface
 - Service selection with dynamic pricing
 - Staff/beautician selection
-- Local date and time checks. The salon confirms the appointment after the visitor sends the prepared message.
+- Timed services must fit before the 10 PM close, using the longer estimate for ranges. Only the salon can confirm availability.
+- Review the price and duration, enter a 10-digit mobile number (optional +91), then send the prepared request in WhatsApp.
+- The training page prepares a separate WhatsApp inquiry with the course, duration and listed fee. It does not enroll a student or collect payment.
 
 ### 💳 Payment Integration
 

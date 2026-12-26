@@ -10,9 +10,9 @@ required. `.e2e/report.json` and trace artifacts contain evidence. CI uploads
 these on success and failure.
 
 Coverage: full treatment catalog and category filters, course catalog and
-booking handoff, gallery lightbox keyboard recovery, Hindi/Marathi switching,
+unsent training inquiries, gallery lightbox keyboard recovery, Hindi/Marathi switching,
 real local chatbot, contact draft editing, unsupported POST requests, desktop
-and mobile navigation in the available gold/light theme, booking date/staff/time/summary,
+and mobile navigation in the available gold/light theme, booking date/staff/time/summary, phone validation and draft retention on language changes,
 bridal draft, wedding quote totals, payment inquiry links, search and reset, blog filters and reader, 404
 recovery.
 

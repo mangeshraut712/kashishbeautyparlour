@@ -4,6 +4,9 @@ import { useState, useEffect, useMemo } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Calendar, Clock, ChevronLeft, ChevronRight, Check, User, Phone } from 'lucide-react'
+import { contactPhonePattern, isContactPhone } from '@/lib/phone'
+import { formatDestination } from '@/lib/phone-destination'
+import { BUSINESS_INFO } from '@/lib/constants'
 import { services } from '@/lib/data/services'
 import { isSelectableSlot, retainedTime, salonCalendarDay } from '@/lib/appointment-slots'
 import { staffDisplayName } from '@/lib/data/staff'
@@ -14,6 +17,20 @@ import StaffSelection from './StaffSelection'
  * Online Booking Calendar - Critical for 2025 Indian market
  * Allows customers to select date, time, and service for booking
  */
+
+// All seven days have the same closing time.
+const closingTime = BUSINESS_INFO.hours.weekdays.split(' - ')[1]
+
+// One in-memory handoff across locale route remounts. Never put contact details in a URL or storage.
+let pendingDraft: {
+    locale: string
+    service: string
+    date: Date
+    staff: string | null
+    time: string | null
+    contact: { name: string; phone: string }
+    step: number
+} | null = null
 
 const timeSlots = [
     '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
@@ -36,6 +53,12 @@ export default function BookingCalendar() {
     const [now, setNow] = useState(() => new Date())
     const t = useTranslations('BookingCalendar')
     const locale = useLocale()
+    const service = services.find(item => item.name === selectedService)
+    const serviceWindow = useMemo(() => service && ({ duration: service.duration, closingTime }), [service])
+    const normalized = isContactPhone(formData.phone) ? formatDestination(formData.phone) : null
+    // A trunk prefix must leave a full mobile number after normalization.
+    const phone = normalized && /^\+91[6-9]\d{9}$/.test(normalized) ? normalized : null
+    const phoneInvalid = formData.phone !== '' && !phone
 
     useEffect(() => {
         const requested = new URLSearchParams(window.location.search).get('service')
@@ -46,10 +69,42 @@ export default function BookingCalendar() {
     }, [])
 
     useEffect(() => {
+        if (!service) return
+        const draft = pendingDraft
+        if (draft?.locale === locale && draft.service === service.id) {
+            pendingDraft = null
+            const time = retainedTime(draft.date, draft.time, new Date(), serviceWindow)
+            setSelectedDate(draft.date)
+            setCurrentMonth(draft.date)
+            setSelectedStaff(draft.staff)
+            setSelectedTime(time)
+            setFormData(draft.contact)
+            setStep(time ? draft.step : Math.min(draft.step, 3))
+        }
+    }, [locale, service, serviceWindow])
+
+    useEffect(() => {
+        const transfer = (event: Event) => {
+            if (!service || !selectedDate) return
+            const draft = {
+                locale: (event as CustomEvent<string>).detail,
+                service: service.id, date: selectedDate, staff: selectedStaff,
+                time: selectedTime, contact: formData, step,
+            }
+            pendingDraft = draft
+            window.setTimeout(() => {
+                if (pendingDraft === draft) pendingDraft = null
+            }, 15000)
+        }
+        window.addEventListener('booking:locale', transfer)
+        return () => window.removeEventListener('booking:locale', transfer)
+    }, [service, selectedDate, selectedStaff, selectedTime, formData, step])
+
+    useEffect(() => {
         const refresh = () => {
             const currentTime = new Date()
             setNow(currentTime)
-            if (selectedDate && selectedTime && !isSelectableSlot(selectedDate, selectedTime, currentTime)) {
+            if (selectedDate && selectedTime && !isSelectableSlot(selectedDate, selectedTime, currentTime, serviceWindow)) {
                 setSelectedTime(null)
                 setStep(current => Math.min(current, 3))
             }
@@ -60,11 +115,12 @@ export default function BookingCalendar() {
             window.clearInterval(timer)
             window.removeEventListener('focus', refresh)
         }
-    }, [selectedDate, selectedTime])
+    }, [selectedDate, selectedTime, serviceWindow])
 
     const changeService = (name: string) => {
         setSelectedService(name)
         setSelectedStaff(null)
+        setSelectedTime(null)
 
         // Keep the current choice in the booking link when changing languages.
         const url = new URL(window.location.href)
@@ -126,14 +182,14 @@ export default function BookingCalendar() {
         return date < today
     }
 
-    const selectedSlotStillOpen = Boolean(selectedDate && selectedTime && isSelectableSlot(selectedDate, selectedTime, now))
-    const bookingRequestHref = selectedSlotStillOpen && selectedDate && selectedTime && selectedService && formData.name && formData.phone
+    const selectedSlotStillOpen = Boolean(selectedDate && selectedTime && isSelectableSlot(selectedDate, selectedTime, now, serviceWindow))
+    const bookingRequestHref = selectedSlotStillOpen && selectedDate && selectedTime && service && formData.name.trim() && phone
         ? buildWhatsAppLink([
             'Hello Kashish Beauty Parlour,',
             '',
             'I would like to request an appointment.',
             `Name: ${formData.name}`,
-            `Phone: ${formData.phone}`,
+            `Phone: ${phone}`,
             `Service: ${selectedService}`,
             `Preferred date: ${selectedDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`,
             `Preferred time: ${selectedTime}`,
@@ -242,7 +298,7 @@ export default function BookingCalendar() {
                                         onClick={() => {
                                             if (!day) return
                                             setSelectedDate(day)
-                                            setSelectedTime((current) => retainedTime(day, current, new Date()))
+                                            setSelectedTime((current) => retainedTime(day, current, new Date(), serviceWindow))
                                         }}
                                         aria-label={day?.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })}
                                         aria-pressed={Boolean(day && selectedDate?.toDateString() === day.toDateString())}
@@ -314,7 +370,7 @@ export default function BookingCalendar() {
                         >
                             <div className="mb-4">
                                 <p className="text-sm text-gray-500">
-                                    Selected: <span className="font-bold text-gray-900">
+                                    {t('selectedDate')}: <span className="font-bold text-gray-900">
                                         {selectedDate?.toLocaleDateString(locale, {
                                             weekday: 'long',
                                             day: 'numeric',
@@ -329,9 +385,10 @@ export default function BookingCalendar() {
                                 <h3 className="font-bold text-gray-900">{t('selectTime')}</h3>
                             </div>
 
-                            <div className="grid grid-cols-4 gap-2 mb-6">
+                            <p className="mb-3 text-sm text-gray-600">{t('closingTime')}</p>
+                            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 mb-6">
                                 {timeSlots.map((time) => {
-                                    const slotDisabled = selectedDate ? !isSelectableSlot(selectedDate, time, now) : false
+                                    const slotDisabled = selectedDate ? !isSelectableSlot(selectedDate, time, now, serviceWindow) : false
                                     const pressed = !slotDisabled && selectedTime === time
                                     return (
                                     <button
@@ -340,7 +397,7 @@ export default function BookingCalendar() {
                                         onClick={() => {
                                             const currentTime = new Date()
                                             setNow(currentTime)
-                                            if (selectedDate && isSelectableSlot(selectedDate, time, currentTime)) setSelectedTime(time)
+                                            if (selectedDate && isSelectableSlot(selectedDate, time, currentTime, serviceWindow)) setSelectedTime(time)
                                         }}
                                         disabled={slotDisabled}
                                         aria-pressed={pressed}
@@ -368,7 +425,7 @@ export default function BookingCalendar() {
                                 <button
                                     type="button"
                                     onClick={() => setStep(4)}
-                                    disabled={!selectedTime || !selectedDate || !isSelectableSlot(selectedDate, selectedTime, new Date())}
+                                    disabled={!selectedTime || !selectedDate || !isSelectableSlot(selectedDate, selectedTime, new Date(), serviceWindow)}
                                     className="flex-1 py-3 gold-gradient text-black font-bold rounded-xl disabled:opacity-50 transition-all shadow-lg"
                                 >
                                     {t('buttons.continue')}
@@ -408,11 +465,20 @@ export default function BookingCalendar() {
                                     <input
                                         id="booking-phone"
                                         type="tel"
+                                        required
+                                        pattern={contactPhonePattern}
+                                        aria-invalid={phoneInvalid}
+                                        aria-describedby={phoneInvalid ? 'booking-phone-error' : undefined}
                                         value={formData.phone}
                                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                         placeholder={t('phonePlaceholder')}
                                         className="w-full px-4 py-3 bg-gray-50 border border-gray-200 text-gray-900 placeholder-gray-400 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                                     />
+                                    {phoneInvalid && (
+                                        <p id="booking-phone-error" role="alert" className="mt-2 text-sm text-red-700">
+                                            {t('phoneError')}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 
@@ -426,9 +492,17 @@ export default function BookingCalendar() {
                                         <span className="font-medium text-gray-900">{selectedService}</span>
                                     </div>
                                     <div className="flex justify-between">
+                                        <span className="text-gray-500">{t('price')}</span>
+                                        <span className="font-medium text-gray-900">{service?.price}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span className="text-gray-500">{t('duration')}</span>
+                                        <span className="font-medium text-gray-900">{service?.duration}</span>
+                                    </div>
+                                    <div className="flex justify-between">
                                         <span className="text-gray-500">{t('summaryLabels.beautician')}</span>
                                         <span className="font-medium text-primary text-xs tracking-tighter">
-                                            {selectedStaff ? staffDisplayName(selectedStaff) : 'First Available'}
+                                            {selectedStaff ? staffDisplayName(selectedStaff) : t('StaffSelection.noPreference')}
                                         </span>
                                     </div>
                                     <div className="flex justify-between">
@@ -464,7 +538,7 @@ export default function BookingCalendar() {
                                     <a
                                         href={bookingRequestHref}
                                         onClick={event => {
-                                            if (!retainedTime(selectedDate, selectedTime, new Date())) {
+                                            if (!retainedTime(selectedDate, selectedTime, new Date(), serviceWindow)) {
                                                 event.preventDefault()
                                                 setSelectedTime(null)
                                                 setStep(3)
