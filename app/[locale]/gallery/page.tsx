@@ -3,8 +3,8 @@
 import { Link } from '@/i18n/routing'
 import Image from 'next/image'
 import { Image as ImageIcon, X, ChevronLeft, ChevronRight, Sparkles, Play, ArrowRight } from 'lucide-react'
-import { useState, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { motion } from 'framer-motion'
 import { galleryCategories, galleryImages, galleryVideos } from '@/lib/data/gallery'
 import { withBasePath } from '@/lib/site'
 import { useTranslations } from 'next-intl'
@@ -19,13 +19,14 @@ export default function GalleryPage() {
     ? galleryImages
     : galleryImages.filter(image => image.category === selectedCategory)
 
-  const openModal = (index: number) => {
-    setSelectedImageIndex(index)
-  }
+  const lightbox = useRef<HTMLDialogElement>(null)
+  const isOpen = selectedImageIndex !== null
 
-  const closeModal = useCallback(() => {
-    setSelectedImageIndex(null)
-  }, [])
+  useEffect(() => {
+    if (isOpen) lightbox.current?.showModal()
+  }, [isOpen])
+
+  const closeModal = () => lightbox.current?.close()
 
   const nextImage = useCallback(() => {
     if (selectedImageIndex !== null) {
@@ -38,18 +39,6 @@ export default function GalleryPage() {
       setSelectedImageIndex(selectedImageIndex === 0 ? filteredImages.length - 1 : selectedImageIndex - 1)
     }
   }, [selectedImageIndex, filteredImages.length])
-
-  useEffect(() => {
-    const handleKeyPress = (e: KeyboardEvent) => {
-      if (selectedImageIndex === null) return
-      if (e.key === 'Escape') closeModal()
-      if (e.key === 'ArrowLeft') prevImage()
-      if (e.key === 'ArrowRight') nextImage()
-    }
-
-    document.addEventListener('keydown', handleKeyPress)
-    return () => document.removeEventListener('keydown', handleKeyPress)
-  }, [selectedImageIndex, closeModal, prevImage, nextImage])
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -206,14 +195,21 @@ export default function GalleryPage() {
             className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 md:gap-8"
           >
             {filteredImages.map((image, index) => (
-              <motion.div
+              <motion.button
                 key={image.id}
                 variants={itemVariants}
-                onClick={() => openModal(index)}
+                type="button"
+                aria-haspopup="dialog"
+                aria-label={image.alt}
+                onClick={event => {
+                  // Safari does not focus clicked buttons. Give the dialog a return target.
+                  event.currentTarget.focus({ preventScroll: true })
+                  setSelectedImageIndex(index)
+                }}
                 className="group relative overflow-hidden rounded-3xl cursor-pointer bg-white shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-gray-100/80 hover:shadow-[0_25px_60px_rgba(212,175,55,0.2)] hover:border-primary/40 transition-all duration-500 hover:-translate-y-2"
               >
                 {/* Image Container with fixed aspect ratio */}
-                <div className="relative w-full aspect-[3/4] overflow-hidden">
+                <span className="relative block w-full aspect-[3/4] overflow-hidden">
                   <Image
                     src={image.src}
                     alt={image.alt}
@@ -222,22 +218,22 @@ export default function GalleryPage() {
                     sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
                   />
                   {/* Gradient overlay on hover */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                </div>
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                </span>
 
                 {/* Hover content */}
-                <div className="absolute inset-0 flex flex-col items-center justify-end p-5 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                  <div className="w-14 h-14 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center mb-4 border border-white/40 shadow-lg">
+                <span className="absolute inset-0 flex flex-col items-center justify-end p-5 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                  <span className="w-14 h-14 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center mb-4 border border-white/40 shadow-lg">
                     <ImageIcon className="w-6 h-6 text-white" />
-                  </div>
-                  <p className="text-white font-bold text-center text-sm md:text-base drop-shadow-lg">{image.alt}</p>
-                </div>
+                  </span>
+                  <span className="text-white font-bold text-center text-sm md:text-base drop-shadow-lg">{image.alt}</span>
+                </span>
 
                 {/* Category Badge - Gold background with black text */}
-                <div className="absolute top-4 right-4 px-3 py-1.5 gold-gradient rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg text-black">
+                <span className="absolute top-4 right-4 px-3 py-1.5 gold-gradient rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg text-black">
                   {getCategoryTranslation(image.category)}
-                </div>
-              </motion.div>
+                </span>
+              </motion.button>
             ))}
           </motion.div>
         </div>
@@ -338,12 +334,20 @@ export default function GalleryPage() {
       </section>
 
       {/* Image Modal/Lightbox */}
-      <AnimatePresence>
+      <dialog
+        ref={lightbox}
+        aria-label={t('pageTitle')}
+        onClose={() => setSelectedImageIndex(null)}
+        onKeyDown={event => {
+          if (event.key === 'ArrowLeft') prevImage()
+          if (event.key === 'ArrowRight') nextImage()
+        }}
+        className="m-0 h-full w-full max-h-none max-w-none bg-transparent p-0 text-white backdrop:bg-transparent"
+      >
         {selectedImageIndex !== null && filteredImages[selectedImageIndex] && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-sm"
           >
             {/* Close Button */}
@@ -381,7 +385,6 @@ export default function GalleryPage() {
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
               className="relative flex items-center justify-center p-4 sm:p-8"
               onClick={(e) => e.target === e.currentTarget && closeModal()}
             >
@@ -409,7 +412,7 @@ export default function GalleryPage() {
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </dialog>
     </div>
   )
 }
