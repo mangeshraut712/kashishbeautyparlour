@@ -3,6 +3,9 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Heart, Calendar, Users, Phone, Mail, MapPin, Sparkles, CheckCircle, Star, MessageCircle } from 'lucide-react'
+import { contactFormSchema } from '@/lib/validations'
+import { salonCalendarDay } from '@/lib/appointment-slots'
+import { localDateInputValue } from '@/lib/dates'
 import { buildWhatsAppLink } from '@/lib/whatsapp'
 
 /**
@@ -71,6 +74,8 @@ export default function BridalInquiryForm() {
     })
     const [isRequestReady, setIsRequestReady] = useState(false)
 
+    const [error, setError] = useState<{ field: string; message: string } | null>(null)
+
     const handleServiceToggle = (service: string) => {
         setFormData(prev => ({
             ...prev,
@@ -80,9 +85,21 @@ export default function BridalInquiryForm() {
         }))
     }
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         if (!formData.brideName || !formData.phone || !formData.weddingDate || formData.services.length === 0) return
+        const invalid = (field: string, message: string) => {
+            setError({ field, message })
+            e.currentTarget.querySelector<HTMLInputElement>(`#${field}`)?.focus()
+        }
+        if (!formData.brideName.trim()) return invalid('bridal-name', 'Enter your name.')
+        if (!contactFormSchema.shape.phone.safeParse(formData.phone.trim()).success) {
+            return invalid('bridal-phone', 'Enter 10 to 15 digits. You can use spaces, dashes and a leading +.')
+        }
+        if (formData.weddingDate < localDateInputValue(salonCalendarDay())) {
+            return invalid('bridal-date', 'Choose today or a later date in Pune.')
+        }
+        setError(null)
         setIsRequestReady(true)
     }
 
@@ -90,8 +107,8 @@ export default function BridalInquiryForm() {
         'Hello Kashish Beauty Parlour,',
         '',
         'I would like to request a bridal consultation.',
-        `Bride: ${formData.brideName}`,
-        `Phone: ${formData.phone}`,
+        `Bride: ${formData.brideName.trim()}`,
+        `Phone: ${formData.phone.trim()}`,
         formData.email ? `Email: ${formData.email}` : '',
         `Wedding date: ${formData.weddingDate}`,
         formData.venue ? `Venue: ${formData.venue}` : '',
@@ -172,6 +189,9 @@ export default function BridalInquiryForm() {
                             </label>
                             <input
                                 id="bridal-name"
+                                aria-invalid={error?.field === 'bridal-name'}
+                                aria-describedby={error?.field === 'bridal-name' ? 'bridal-error' : undefined}
+                                onInput={() => { if (error?.field === 'bridal-name') setError(null) }}
                                 type="text"
                                 required
                                 value={formData.brideName}
@@ -179,6 +199,9 @@ export default function BridalInquiryForm() {
                                 placeholder="Enter bride's name"
                                 className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                             />
+                            {error?.field === 'bridal-name' && (
+                                <p id="bridal-error" role="alert" className="mt-2 text-sm text-red-800">{error.message}</p>
+                            )}
                         </div>
                         <div>
                             <label htmlFor="bridal-phone" className="block text-sm font-bold text-gray-700 mb-2">
@@ -187,6 +210,9 @@ export default function BridalInquiryForm() {
                             </label>
                             <input
                                 id="bridal-phone"
+                                aria-invalid={error?.field === 'bridal-phone'}
+                                aria-describedby={error?.field === 'bridal-phone' ? 'bridal-error' : undefined}
+                                onInput={() => { if (error?.field === 'bridal-phone') setError(null) }}
                                 type="tel"
                                 required
                                 value={formData.phone}
@@ -194,6 +220,9 @@ export default function BridalInquiryForm() {
                                 placeholder="+91 XXXXX XXXXX"
                                 className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                             />
+                            {error?.field === 'bridal-phone' && (
+                                <p id="bridal-error" role="alert" className="mt-2 text-sm text-red-800">{error.message}</p>
+                            )}
                         </div>
                         <div>
                             <label htmlFor="bridal-email" className="block text-sm font-bold text-gray-700 mb-2">
@@ -216,12 +245,18 @@ export default function BridalInquiryForm() {
                             </label>
                             <input
                                 id="bridal-date"
+                                aria-invalid={error?.field === 'bridal-date'}
+                                aria-describedby={error?.field === 'bridal-date' ? 'bridal-error' : undefined}
+                                onInput={() => { if (error?.field === 'bridal-date') setError(null) }}
                                 type="date"
                                 required
                                 value={formData.weddingDate}
                                 onChange={(e) => setFormData({ ...formData, weddingDate: e.target.value })}
                                 className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent"
                             />
+                            {error?.field === 'bridal-date' && (
+                                <p id="bridal-error" role="alert" className="mt-2 text-sm text-red-800">{error.message}</p>
+                            )}
                         </div>
                     </div>
                 </div>

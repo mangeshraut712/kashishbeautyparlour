@@ -25,6 +25,9 @@ permissions remain external boundaries; tests do not grant permissions,
 complete payments, or send inquiries. Detached gift/loyalty components are
 not reachable customer routes and are not represented as tested features.
 
+The bridal journey corrects a blank name, a short phone number and a past
+wedding date in the same form. It checks the prepared link without opening it.
+
 Changes authored by GPT-6.1 Sol / Codex for customer flow verification and honest
 booking state. Exact runtime token usage and reasoning mode are unavailable.
 
