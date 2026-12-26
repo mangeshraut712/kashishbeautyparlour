@@ -205,6 +205,10 @@ export default function GalleryPage() {
                   // Safari does not focus clicked buttons. Give the dialog a return target.
                   event.currentTarget.focus({ preventScroll: true })
                   setSelectedImageIndex(index)
+                  // A second activation can beat the queued close event. The controls
+                  // are still mounted, so the open-state effect will not run again.
+                  const dialog = lightbox.current
+                  if (isOpen && dialog && !dialog.open) dialog.showModal()
                 }}
                 className="group relative overflow-hidden rounded-3xl cursor-pointer bg-white shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-gray-100/80 hover:shadow-[0_25px_60px_rgba(212,175,55,0.2)] hover:border-primary/40 transition-all duration-500 hover:-translate-y-2"
               >
@@ -338,7 +342,9 @@ export default function GalleryPage() {
         id="gallery-lightbox"
         ref={lightbox}
         aria-label={t('pageTitle')}
-        onClose={() => setSelectedImageIndex(null)}
+        onClose={event => {
+          if (!event.currentTarget.open) setSelectedImageIndex(null)
+        }}
         onKeyDown={event => {
           if (event.key === 'ArrowLeft') prevImage()
           if (event.key === 'ArrowRight') nextImage()

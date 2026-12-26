@@ -64,6 +64,26 @@ test('gallery filter, lightbox navigation and escape return to gallery', async (
       (caption.right <= counter.left || caption.bottom <= counter.top);
   });
   expect(captionFits).toBe(true);
+
+  // Reopen before the browser dispatches the first dialog's queued close event.
+  const reopened = await browser.evaluate(async () => {
+    const dialog = document.querySelector<HTMLDialogElement>('dialog[open]');
+    const dismiss = dialog?.querySelector<HTMLButtonElement>('button[aria-label="Close modal"]');
+    if (!dialog || !dismiss) throw new Error('Expected an open gallery');
+    const closed = new Promise<void>(resolve => dialog.addEventListener('close', () => resolve(), { once: true }));
+    dismiss.click();
+    const tile = document.activeElement;
+    if (!(tile instanceof HTMLButtonElement) || !tile.matches('[aria-haspopup="dialog"]')) {
+      throw new Error('Gallery did not return focus to the thumbnail');
+    }
+    tile.click();
+    await closed;
+    return dialog.open;
+  });
+  expect(reopened).toBe(true);
+  await expect(close).toBeVisible();
+  expect(await browser.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? null)).toBe('Close modal');
+  await expect(browser.locator('dialog img')).toHaveAttribute('alt', makeup[0].alt);
   await browser.keyboard.press('ArrowRight');
   await expect(browser.locator('dialog img')).toHaveAttribute('alt', makeup[1].alt);
   await browser.keyboard.press('Escape');
