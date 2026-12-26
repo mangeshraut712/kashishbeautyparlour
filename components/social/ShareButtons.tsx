@@ -42,14 +42,19 @@ export default function ShareButtons({
         if (!copyResult) return
         const clear = () => setCopyResult(null)
         const timer = window.setTimeout(clear, 2000)
-        window.addEventListener('hashchange', clear)
-        window.addEventListener('popstate', clear)
+        // Booking uses replaceState, which fires neither hashchange nor popstate.
+        // Watch only while feedback for the current page is visible.
+        let frame: number | undefined
+        const checkLink = () => {
+            if (window.location.href !== copyResult.link) clear()
+            else frame = window.requestAnimationFrame(checkLink)
+        }
+        if (!url) checkLink()
         return () => {
             window.clearTimeout(timer)
-            window.removeEventListener('hashchange', clear)
-            window.removeEventListener('popstate', clear)
+            if (frame !== undefined) window.cancelAnimationFrame(frame)
         }
-    }, [copyResult])
+    }, [copyResult, url])
 
     useEffect(() => {
         copyAttempt.current++

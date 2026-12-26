@@ -52,4 +52,12 @@ test('a delayed clipboard write cannot confirm a different link', async ({ app, 
   );
   await browser.evaluate(() => window.dispatchEvent(new Event('finish-copy')));
   await expect(screen.getByRole('button', 'Copied!', { exact: true })).toBeVisible();
+
+  await browser.evaluate(async () => {
+    history.replaceState(null, '', '?service=sample');
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    return null;
+  });
+  // Check before the two-second feedback timeout can mask stale status.
+  expect(await browser.evaluate(() => document.querySelector('button[aria-label="Share"]')?.parentElement?.querySelector('[role="status"]')?.textContent ?? '')).toBe('');
 });
