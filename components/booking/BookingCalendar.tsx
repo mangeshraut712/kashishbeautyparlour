@@ -55,7 +55,9 @@ export default function BookingCalendar() {
     const locale = useLocale()
     const service = services.find(item => item.name === selectedService)
     const serviceWindow = useMemo(() => service && ({ duration: service.duration, closingTime }), [service])
-    const phone = isContactPhone(formData.phone) ? formatDestination(formData.phone) : null
+    const normalized = isContactPhone(formData.phone) ? formatDestination(formData.phone) : null
+    // A trunk prefix must leave a full mobile number after normalization.
+    const phone = normalized && /^\+91[6-9]\d{9}$/.test(normalized) ? normalized : null
     const phoneInvalid = formData.phone !== '' && !phone
 
     useEffect(() => {

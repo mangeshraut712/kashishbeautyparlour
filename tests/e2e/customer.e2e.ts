@@ -113,20 +113,25 @@ test('booking covers full catalog, date staff time summary and honest draft comp
   await calendar.getByRole('button', 'Continue', { exact: true }).click();
   await browser.locator('#booking-name').fill('Synthetic Customer');
   const phone = browser.locator('#booking-phone');
-  await phone.fill('123');
-  await expect(phone).toHaveAttribute('aria-invalid', 'true');
-  await expect(browser.locator('#booking-phone-error')).toBeVisible();
-  await expect(browser.locator('#booking a[href*="Synthetic"]')).toHaveCount(0);
+  const request = browser.locator('#booking a[href*="Synthetic"]');
+  for (const invalid of ['123', '09876 54321', '+91 09000 00000']) {
+    await phone.fill(invalid);
+    await expect(phone).toHaveAttribute('aria-invalid', 'true');
+    await expect(browser.locator('#booking-phone-error')).toBeVisible();
+    await expect(request).toHaveCount(0);
+  }
+  await phone.fill('090000 00000');
+  await expect(request).toHaveAttribute('href', /Phone%3A%20%2B919000000000%0A/);
   await phone.fill('+91 90000 00000');
   await expect(phone).toHaveAttribute('aria-invalid', 'false');
   await expect(calendar).toContainText(services[0].price);
   await expect(calendar).toContainText(services[0].duration);
   await expect(calendar).toContainText(services[0].name);
-  await expect(browser.locator('#booking a[href*="Synthetic"]')).toHaveCount(1);
+  await expect(request).toHaveAttribute('href', /Phone%3A%20%2B919000000000%0A/);
   await expect(calendar).toContainText('No appointment is reserved.');
   await screen.getByRole('button', 'म', { exact: true }).click();
   await expect(phone).toHaveValue('+91 90000 00000');
-  await expect(browser.locator('#booking a[href*="Synthetic"]')).toHaveCount(1);
+  await expect(request).toHaveAttribute('href', /Phone%3A%20%2B919000000000%0A/);
 });
 
 test('bridal inquiry is explicitly an unsent draft and calculators update totals', async ({ app, screen, browser }) => {
