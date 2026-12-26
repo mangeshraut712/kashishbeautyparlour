@@ -400,15 +400,14 @@ export default function GalleryPage() {
                 />
               </div>
 
-              {/* Image Info */}
-              <div className="absolute bottom-8 left-8 bg-black/60 backdrop-blur-sm text-white px-5 py-3 rounded-xl border border-white/10">
-                <div className="font-bold">{filteredImages[selectedImageIndex].alt}</div>
-                <div className="text-xs text-gray-300 mt-1">{getCategoryTranslation(filteredImages[selectedImageIndex].category)}</div>
-              </div>
-
-              {/* Image Counter */}
-              <div className="absolute bottom-8 right-8 bg-black/60 backdrop-blur-sm text-white px-5 py-3 rounded-xl font-bold border border-white/10">
-                {selectedImageIndex + 1} / {filteredImages.length}
+              <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-2 sm:inset-x-8 sm:bottom-8">
+                <div className="min-w-0 break-words bg-black/60 backdrop-blur-sm text-white px-3 py-2 sm:px-5 sm:py-3 rounded-xl border border-white/10">
+                  <div className="font-bold">{filteredImages[selectedImageIndex].alt}</div>
+                  <div className="text-xs text-gray-300 mt-1">{getCategoryTranslation(filteredImages[selectedImageIndex].category)}</div>
+                </div>
+                <div className="shrink-0 whitespace-nowrap bg-black/60 backdrop-blur-sm text-white px-3 py-2 sm:px-5 sm:py-3 rounded-xl font-bold border border-white/10">
+                  {selectedImageIndex + 1} / {filteredImages.length}
+                </div>
               </div>
             </motion.div>
           </motion.div>

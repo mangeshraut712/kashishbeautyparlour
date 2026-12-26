@@ -51,6 +51,19 @@ test('gallery filter, lightbox navigation and escape return to gallery', async (
   await expect(close).toBeVisible();
   expect(await browser.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? null)).toBe('Close modal');
   expect(await pageOverflow()).toBe('hidden');
+  await browser.setViewport({ width: 320, height: 640 });
+  const captionFits = await browser.evaluate(() => {
+    const alt = document.querySelector<HTMLImageElement>('dialog[open] img')?.alt;
+    const labels = Array.from(document.querySelectorAll('dialog[open] div'));
+    const title = labels.find(label => label.textContent === alt);
+    const count = labels.find(label => /^1 \/ \d+$/.test(label.textContent ?? ''));
+    if (!title || !count) throw new Error('Missing gallery caption or image count');
+    const caption = title.getBoundingClientRect();
+    const counter = count.getBoundingClientRect();
+    return caption.left >= 0 && counter.right <= window.innerWidth &&
+      (caption.right <= counter.left || caption.bottom <= counter.top);
+  });
+  expect(captionFits).toBe(true);
   await browser.keyboard.press('ArrowRight');
   await expect(browser.locator('dialog img')).toHaveAttribute('alt', makeup[1].alt);
   await browser.keyboard.press('Escape');
