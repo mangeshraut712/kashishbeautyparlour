@@ -88,12 +88,12 @@ export default function AIChatbot() {
     if (!mounted) return null;
 
     return (
-        <>
+        <div className="group/chat contents">
             {/* Floating Toggle Button - RIGHT SIDE */}
             <AnimatePresence>
                 {!isOpen && (
                     <div
-                        className="fixed bottom-[calc(10px+env(safe-area-inset-bottom))] right-1 lg:bottom-24 lg:right-6 w-11 h-11 lg:w-14 lg:h-14 z-[41]"
+                        className="fixed bottom-[calc(10px+env(safe-area-inset-bottom))] right-1 lg:bottom-24 lg:right-6 w-11 h-11 lg:w-14 lg:h-14 rounded-full z-[41] group-has-[[role=dialog][inert]]/chat:z-[61]"
                         onPointerDown={(event) => {
                             // The inert child no longer receives hits during its exit animation.
                             if (event.target === event.currentTarget) event.preventDefault();
@@ -119,7 +119,7 @@ export default function AIChatbot() {
             <AnimatePresence>
                 {isOpen && (
                     <div
-                        className="fixed bottom-5 lg:bottom-24 lg:max-h-[calc(100dvh-7rem)] right-[5vw] md:right-6 w-[90vw] md:w-[400px] h-[600px] max-h-[80vh] z-[60]"
+                        className="fixed bottom-5 lg:bottom-24 lg:max-h-[calc(100dvh-7rem)] right-[5vw] md:right-6 w-[90vw] md:w-[400px] h-[600px] max-h-[80vh] rounded-[2rem] z-[60]"
                         onPointerDown={(event) => {
                             // The inert child no longer receives hits during its exit animation.
                             if (event.target === event.currentTarget) event.preventDefault();
@@ -143,7 +143,7 @@ export default function AIChatbot() {
                             className="h-full w-full bg-white rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden border border-gray-100"
                         >
                             {/* Header */}
-                            <div className="p-6 gold-gradient text-black flex items-center justify-between">
+                            <div className="rounded-t-[2rem] p-6 gold-gradient text-black flex items-center justify-between">
                                 <div className="flex items-center gap-3">
                                     <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-md">
                                         <Bot className="w-6 h-6" />
@@ -206,7 +206,7 @@ export default function AIChatbot() {
                             )}
 
                             {/* Input */}
-                            <div className="p-6 bg-white border-t border-gray-100">
+                            <div className="rounded-b-[2rem] p-6 bg-white border-t border-gray-100">
                                 <form onSubmit={handleSubmit} className="relative">
                                     <input
                                         type="text"
@@ -235,6 +235,6 @@ export default function AIChatbot() {
                     </div>
                 )}
             </AnimatePresence>
-        </>
+        </div>
     );
 }
