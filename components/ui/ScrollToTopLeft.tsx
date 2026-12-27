@@ -19,6 +19,8 @@ export default function ScrollToTopLeft() {
             }
         }
 
+        // Scroll restoration can precede hydration.
+        toggleVisibility()
         window.addEventListener('scroll', toggleVisibility)
         return () => window.removeEventListener('scroll', toggleVisibility)
     }, [])
