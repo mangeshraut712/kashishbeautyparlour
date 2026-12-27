@@ -48,4 +48,17 @@ test('a touch drag across the photo adjusts the split away from the native thumb
     return null;
   });
   await expect(slider).toHaveValue('75');
+  // A scroll takes ownership of the gesture after the range has begun moving.
+  await browser.evaluate(() => {
+    const input = document.querySelector<HTMLInputElement>('input[type="range"][aria-valuetext]')!;
+    const rect = input.getBoundingClientRect();
+    const touch = { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 9 };
+    input.dispatchEvent(new PointerEvent('pointerdown', { ...touch, clientX: rect.left }));
+    input.dispatchEvent(new PointerEvent('pointermove', { ...touch, clientX: rect.left + rect.width / 2 }));
+    return null;
+  });
+  await expect(slider).toHaveValue('50');
+  await browser.evaluate(() => document.querySelector('input[type="range"][aria-valuetext]')!
+    .dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 9 })));
+  await expect(slider).toHaveValue('75');
 });

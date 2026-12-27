@@ -50,13 +50,17 @@ interface TransformationCardProps {
 
 function TransformationCard({ transformation }: TransformationCardProps) {
     const [sliderPosition, setSliderPosition] = useState(50)
-    const touch = useRef<{ id: number; x: number; y: number } | null>(null)
+    const touch = useRef<{ id: number; x: number; y: number; initial: number } | null>(null)
     const backdropPress = useRef(false)
     const dialog = useRef<HTMLDialogElement>(null)
     const t = useTranslations('Comparison')
 
     function endTouch(event: React.PointerEvent<HTMLInputElement>) {
-        if (touch.current?.id === event.pointerId) touch.current = null
+        const start = touch.current
+        if (!start || start.id !== event.pointerId) return
+        // A native range may jump on touch-down before the browser starts scrolling.
+        if (event.type === 'pointercancel') setSliderPosition(start.initial)
+        touch.current = null
     }
 
     function outsideDialog(event: React.MouseEvent<HTMLDialogElement>) {
@@ -129,7 +133,7 @@ function TransformationCard({ transformation }: TransformationCardProps) {
                     onChange={(event) => setSliderPosition(event.currentTarget.valueAsNumber)}
                     onPointerDown={(event) => {
                         if (event.pointerType === 'touch' && event.isPrimary) {
-                            touch.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
+                            touch.current = { id: event.pointerId, x: event.clientX, y: event.clientY, initial: sliderPosition }
                         }
                     }}
                     onPointerMove={(event) => {
