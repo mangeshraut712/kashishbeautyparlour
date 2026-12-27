@@ -16,6 +16,8 @@ and mobile navigation in the available gold/light theme, booking date/staff/time
 bridal draft, wedding quote totals, payment inquiry links, search and reset, blog filters and reader, 404
 recovery.
 
+Booking keyboard coverage follows Continue and Back through all four steps on the contact page and checks focus on the first available control without sending a request.
+
 Service search checks include plain-keyboard and curly-apostrophe spellings of
 L’Oréal, a nonbreaking hyphen, and Hindi and Marathi vowel distinctions.
 
