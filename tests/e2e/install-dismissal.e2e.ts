@@ -23,9 +23,26 @@ test('closing the install offer lasts for the page even when storage is full', a
   const close = screen.getByRole('button', 'Close install prompt');
   await close.click();
   await expect(close).not.toBeVisible();
-  const ignored = await browser.evaluate(() =>
-    window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true })));
-  expect(ignored).toBe(true);
+  const scheduled = await browser.evaluate(() => {
+    // A second event must not queue a new offer even without a saved dismissal.
+    const timeout = window.setTimeout;
+    let offers = 0;
+    window.setTimeout = ((handler: TimerHandler, delay?: number, ...args: unknown[]) => {
+      if (delay === 30000) {
+        offers++;
+        return timeout(handler, 0, ...args);
+      }
+      return timeout(handler, delay, ...args);
+    }) as typeof window.setTimeout;
+    try {
+      window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true }));
+      return offers;
+    } finally {
+      window.setTimeout = timeout;
+    }
+  });
+  expect(scheduled).toBe(0);
+  await expect(close).not.toBeVisible();
 });
 
 test('a rejected install request is consumed once and leaves no inactive offer', async ({ app, browser, screen }) => {

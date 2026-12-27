@@ -97,7 +97,7 @@ export default function PWAInstallPrompt() {
         try {
             localStorage.setItem('pwaPromptDismissed', new Date().toISOString())
         } catch {
-            // The one-shot listener still keeps this page dismissed.
+            // The offer timer already fired and the once listener was consumed.
         }
     }
 
