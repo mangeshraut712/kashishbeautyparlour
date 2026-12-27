@@ -50,8 +50,21 @@ interface TransformationCardProps {
 
 function TransformationCard({ transformation }: TransformationCardProps) {
     const [sliderPosition, setSliderPosition] = useState(50)
+    const touch = useRef<{ id: number; x: number; y: number } | null>(null)
+    const backdropPress = useRef(false)
     const dialog = useRef<HTMLDialogElement>(null)
     const t = useTranslations('Comparison')
+
+    function endTouch(event: React.PointerEvent<HTMLInputElement>) {
+        if (touch.current?.id === event.pointerId) touch.current = null
+    }
+
+    function outsideDialog(event: React.MouseEvent<HTMLDialogElement>) {
+        if (event.target !== event.currentTarget) return false
+        const rect = event.currentTarget.getBoundingClientRect()
+        return event.clientX < rect.left || event.clientX >= rect.right ||
+            event.clientY < rect.top || event.clientY >= rect.bottom
+    }
 
     return (
         <motion.div
@@ -114,6 +127,24 @@ function TransformationCard({ transformation }: TransformationCardProps) {
                     aria-label={`${t('compare')} · ${transformation.title}`}
                     aria-valuetext={`${t('before')} ${sliderPosition}%, ${t('after')} ${100 - sliderPosition}%`}
                     onChange={(event) => setSliderPosition(event.currentTarget.valueAsNumber)}
+                    onPointerDown={(event) => {
+                        if (event.pointerType === 'touch' && event.isPrimary) {
+                            touch.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
+                        }
+                    }}
+                    onPointerMove={(event) => {
+                        // Some touch browsers only drag a range from its native thumb.
+                        const start = touch.current
+                        if (!start || start.id !== event.pointerId) return
+                        if (Math.abs(event.clientX - start.x) <= Math.abs(event.clientY - start.y)) return
+                        const { left, width } = event.currentTarget.getBoundingClientRect()
+                        if (width > 0) {
+                            const value = Math.round(100 * (event.clientX - left) / width)
+                            setSliderPosition(Math.max(0, Math.min(100, value)))
+                        }
+                    }}
+                    onPointerUp={endTouch}
+                    onPointerCancel={endTouch}
                     className="peer absolute inset-0 z-20 m-0 h-full w-full cursor-ew-resize touch-pan-y opacity-0"
                 />
                 <div className="pointer-events-none absolute inset-1 z-30 rounded-xl peer-focus-visible:ring-4 peer-focus-visible:ring-white peer-focus-visible:outline-2 peer-focus-visible:outline-black" />
@@ -135,12 +166,15 @@ function TransformationCard({ transformation }: TransformationCardProps) {
                 ref={dialog}
                 aria-label={transformation.title}
                 className="fixed inset-0 m-auto max-h-[95dvh] w-full max-w-5xl overflow-y-auto overscroll-contain rounded-2xl bg-gray-950 text-white backdrop:bg-black/90"
+                onPointerDown={(event) => { backdropPress.current = outsideDialog(event) }}
+                onPointerCancel={() => { backdropPress.current = false }}
                 onClick={(event) => {
-                    if (event.target === event.currentTarget) event.currentTarget.close()
+                    if (backdropPress.current && outsideDialog(event)) event.currentTarget.close()
+                    backdropPress.current = false
                 }}
             >
                 <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-gray-950 px-4 py-2">
-                    <h3 className="font-bold">{transformation.title}</h3>
+                    <h3 className="font-bold text-white">{transformation.title}</h3>
                     <button
                         type="button"
                         className="grid size-12 shrink-0 place-items-center rounded-full bg-white/10"
