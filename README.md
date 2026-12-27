@@ -107,7 +107,7 @@ The separate Razorpay server examples under `server/api/payment/` are outside th
 ### 🌐 Internationalization (i18n)
 
 - **next-intl** powered translations
-- English (EN), Hindi (HI) & Marathi (MR) support
+- The language buttons expose the full names English, हिंदी and मराठी and identify the active language for assistive technology.
 - URL-based locale routing (`/en/`, `/mr/`)
 - Automatic language detection
 - Easy to add more languages
