@@ -134,7 +134,7 @@ The separate Razorpay server examples under `server/api/payment/` are outside th
 | **Gallery** | `/gallery` | Photo & video gallery with before/after transformations |
 | **Training** | `/training` | Beauty courses, certifications, ISO-certified programs |
 | **Contact** | `/contact` | Location map, booking form, contact information |
-| **Blog** | `/blog` | Beauty tips, trends, and expert advice |
+| **Blog** | `/blog` | Beauty tips and a link to the salon’s Instagram updates. The static blog does not collect email addresses. |
 
 ---
 

@@ -2,8 +2,9 @@
 
 import { Link } from '@/i18n/routing'
 import Image from 'next/image'
-import { Calendar, User, ArrowRight, Tag } from 'lucide-react'
+import { Calendar, User, ArrowRight, Tag, Instagram } from 'lucide-react'
 import { useState } from 'react'
+import { BUSINESS_INFO } from '@/lib/constants'
 import { blogPostsData, categories } from '@/lib/data/blog'
 import { useTranslations } from 'next-intl'
 
@@ -124,35 +125,18 @@ export default function BlogPage() {
         </div>
       </section>
 
-      {/* Newsletter Signup */}
-      <section className="py-20 bg-white border-t border-gray-100 relative">
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6 text-gray-900">
-            Stay Beauty Ready
+      <section aria-labelledby="blog-updates" className="py-20 bg-white border-t border-gray-100">
+        <div className="container mx-auto px-4 text-center">
+          <h2 id="blog-updates" className="text-2xl md:text-4xl font-heading font-bold mb-6 text-gray-900">
+            {tCommon('followUs')}
           </h2>
-          <p className="text-lg mb-8 max-w-2xl mx-auto text-gray-600 font-medium">
-            Subscribe to our newsletter for the latest beauty tips, trends, and exclusive offers
-          </p>
-          <div className="max-w-md mx-auto">
-            <form className="flex gap-2 p-1.5 bg-white rounded-full border border-gray-100 shadow-lg" onSubmit={(e) => e.preventDefault()}>
-              <input
-                type="email"
-                id="blog-newsletter-email"
-                name="email"
-                autoComplete="email"
-                placeholder="Enter your email"
-                aria-label="Email for newsletter subscription"
-                className="flex-1 px-6 py-3 rounded-full text-black bg-white focus:outline-none focus:ring-2 focus:ring-primary placeholder-gray-400 font-medium"
-                required
-              />
-              <button
-                type="submit"
-                className="px-8 py-3 gold-gradient text-black rounded-full font-bold transition shadow-xl"
-              >
-                Subscribe
-              </button>
-            </form>
-          </div>
+          <a
+            href={BUSINESS_INFO.social.instagram}
+            className="inline-flex items-center gap-3 px-8 py-3 gold-gradient text-black rounded-full font-bold shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            <Instagram aria-hidden="true" className="h-5 w-5" />
+            Instagram
+          </a>
         </div>
       </section>
     </div>
