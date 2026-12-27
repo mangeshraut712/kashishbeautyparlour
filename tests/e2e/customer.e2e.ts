@@ -241,3 +241,15 @@ test('root homepage language changes retain query and fragment', async ({ app, s
   await screen.getByRole('button', 'मराठी', { exact: true }).click();
   await expect(browser).toHaveURL(/\/mr\/\?sample=1#main$/);
 });
+
+test('language choice keeps focus when header actions change layout', async ({ app, browser, screen }) => {
+  await browser.setViewport({ width: 1279, height: 720 });
+  await app.open('/kashishbeautyparlour/en/services/');
+  await screen.getByRole('button', 'English', { exact: true }).press('Tab');
+  const focusedHindi = browser.locator('header button[lang="hi"]:focus');
+  await expect(focusedHindi).toBeVisible();
+  for (const width of [1280, 1279]) {
+    await browser.setViewport({ width, height: 720 });
+    await expect(focusedHindi).toBeVisible();
+  }
+});
