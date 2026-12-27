@@ -28,6 +28,8 @@ permissions remain external boundaries; tests do not grant permissions,
 complete payments, or send inquiries. Detached gift/loyalty components are
 not reachable customer routes and are not represented as tested features.
 
+The desktop scroll shortcut returns keyboard focus to the salon home link. Check that reduced motion also returns to the top immediately.
+
 The bridal journey corrects a blank name, a short phone number and a past
 wedding date in the same form. It checks the prepared link without opening it.
 

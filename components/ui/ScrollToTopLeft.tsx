@@ -24,10 +24,9 @@ export default function ScrollToTopLeft() {
     }, [])
 
     const scrollToTop = () => {
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
-        })
+        // Move focus before the shortcut disappears. CSS controls reduced motion.
+        document.querySelector<HTMLAnchorElement>('header nav a[href]')?.focus({ preventScroll: true })
+        window.scrollTo({ top: 0, behavior: 'auto' })
     }
 
     // Don't render until mounted to avoid hydration issues
