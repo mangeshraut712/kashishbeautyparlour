@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { MessageSquare, Send, Bot, Minimize2, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslations } from 'next-intl';
@@ -21,11 +21,25 @@ export default function AIChatbot() {
     const [isLoading, setIsLoading] = useState(false);
     const [mounted, setMounted] = useState(false);
     const [suggestions, setSuggestions] = useState<string[]>(['Bridal Packages', 'Beauty Services', 'Training Courses', 'Book Now']);
+    const launcherRef = useRef<HTMLButtonElement>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         setMounted(true);
     }, []);
+
+    useLayoutEffect(() => {
+        // AnimatePresence keeps the outgoing controls mounted during the exit.
+        if (launcherRef.current) launcherRef.current.inert = isOpen;
+        if (panelRef.current) panelRef.current.inert = !isOpen;
+        if (isOpen) {
+            inputRef.current?.focus({ preventScroll: true });
+        } else if (panelRef.current) {
+            launcherRef.current?.focus({ preventScroll: true });
+        }
+    }, [isOpen]);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -79,6 +93,7 @@ export default function AIChatbot() {
             <AnimatePresence>
                 {!isOpen && (
                     <motion.button
+                        ref={launcherRef}
                         initial={{ scale: 0, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         exit={{ scale: 0, opacity: 0 }}
@@ -96,6 +111,17 @@ export default function AIChatbot() {
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
+                        ref={panelRef}
+                        role="dialog"
+                        aria-labelledby="assistant-title"
+                        tabIndex={-1}
+                        onKeyDown={(event) => {
+                            if (event.key !== 'Escape' || event.defaultPrevented ||
+                                event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+                            event.preventDefault();
+                            event.stopPropagation();
+                            setIsOpen(false);
+                        }}
                         initial={{ opacity: 0, y: 100, scale: 0.8 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 100, scale: 0.8 }}
@@ -108,7 +134,7 @@ export default function AIChatbot() {
                                     <Bot className="w-6 h-6" />
                                 </div>
                                 <div>
-                                    <h3 className="font-bold text-sm">{t('title')}</h3>
+                                    <h3 id="assistant-title" className="font-bold text-sm">{t('title')}</h3>
                                     <div className="flex items-center gap-1.5">
                                         <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
                                         <span className="text-[10px] uppercase tracking-widest font-black opacity-60">{t('status')}</span>
@@ -169,6 +195,7 @@ export default function AIChatbot() {
                             <form onSubmit={handleSubmit} className="relative">
                                 <input
                                     type="text"
+                                    ref={inputRef}
                                     id="chatbot-input"
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}

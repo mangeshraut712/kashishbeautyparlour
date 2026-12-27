@@ -19,6 +19,8 @@ recovery.
 Service search checks include plain-keyboard and curly-apostrophe spellings of
 L’Oréal, a nonbreaking hyphen, and Hindi and Marathi vowel distinctions.
 
+The chat keyboard test checks focus on opening, Escape and Close, and an unsent draft after reopening.
+
 Safety boundaries: only synthetic customer inputs. The export prepares a WhatsApp link locally.
 The loopback server rejects POSTs. Chat uses the deterministic in-browser
 catalog. Booking and bridal forms prepare unsent local drafts and explicitly
