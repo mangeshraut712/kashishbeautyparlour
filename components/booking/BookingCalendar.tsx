@@ -244,7 +244,15 @@ export default function BookingCalendar() {
                 </div>
             </div>
 
-            <div className="p-6">
+            <div
+                className="p-6"
+                onKeyDown={event => {
+                    // Holding Enter through a transition must not activate the next control.
+                    if (event.key === 'Enter' && event.repeat && !event.nativeEvent.isComposing) {
+                        event.preventDefault()
+                    }
+                }}
+            >
                 <AnimatePresence mode="wait">
                     {/* Step 1: Select Service & Date */}
                     {step === 1 && (
