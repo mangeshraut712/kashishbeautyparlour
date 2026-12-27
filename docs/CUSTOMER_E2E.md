@@ -50,3 +50,12 @@ The production server used port 59229 and was stopped by the runner.
 Services screenshots at 375px and 1440px were inspected; both measured zero
 horizontal overflow. This is Chromium evidence, not real-device certification.
 No commit, push, deployment, outgoing inquiry or payment was performed.
+
+## Homepage photo comparisons
+
+After building the Pages export, run
+`npm run test:e2e -- tests/e2e/home-comparison.e2e.ts`. The mobile check
+moves the comparison slider with the keyboard, opens both photos and checks
+that Escape restores focus without resetting the slider. For a pointer check,
+drag the divider, then use the separate view button to open the photos.
+On a short screen, scroll to the second photo and confirm Close stays reachable.

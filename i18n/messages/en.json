@@ -160,6 +160,13 @@
         "yearsExp": "Years of Experience",
         "yearsExpDesc": "Over a decade of specializing in Indian bridal excellence."
     },
+    "Comparison": {
+        "compare": "Compare photos",
+        "view": "View both photos",
+        "close": "Close comparison",
+        "before": "Before",
+        "after": "After"
+    },
     "Gallery": {
         "pageTagline": "Our Portfolio",
         "pageTitle": "Our Gallery",
