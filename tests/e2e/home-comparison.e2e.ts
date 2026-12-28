@@ -5,10 +5,10 @@ test('compare photos by keyboard and return from the full view', async ({ app, b
   await browser.setViewport({ width: 390, height: 740 });
   await app.open('/kashishbeautyparlour/en/');
   const slider = browser.locator('input[type="range"][aria-label*="Complete Bridal Makeover"]');
-  await expect(slider).toBeAttached();
-  await expect(browser.locator('button[aria-label="Share"]').first()).toBeVisible();
+  await expect(slider).toHaveAttribute('data-ready', 'true');
   await slider.press('Home');
   await expect(slider).toHaveValue('0');
+  await expect(slider).toHaveAttribute('aria-valuetext', 'Before 0%, After 100%');
   await slider.press('ArrowRight');
   await expect(slider).toHaveValue('1');
   await browser.keyboard.press('Tab');
@@ -34,8 +34,8 @@ test('compare photos by keyboard and return from the full view', async ({ app, b
 
 test('a touch drag across the photo adjusts the split away from the native thumb', async ({ app, browser }) => {
   await app.open('/kashishbeautyparlour/en/');
-  await expect(browser.locator('button[aria-label="Share"]').first()).toBeVisible();
   const slider = browser.locator('input[type="range"][aria-label*="Complete Bridal Makeover"]');
+  await expect(slider).toHaveAttribute('data-ready', 'true');
   await browser.evaluate(() => {
     const input = document.querySelector<HTMLInputElement>('input[type="range"][aria-valuetext]')!;
     const rect = input.getBoundingClientRect();

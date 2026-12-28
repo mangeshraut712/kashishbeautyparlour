@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
@@ -54,6 +54,13 @@ function TransformationCard({ transformation }: TransformationCardProps) {
     const backdropPress = useRef(false)
     const dialog = useRef<HTMLDialogElement>(null)
     const t = useTranslations('Comparison')
+
+    // The native slider can move before this card hydrates.
+    const syncRange = useCallback((input: HTMLInputElement | null) => {
+        if (!input) return
+        setSliderPosition(input.valueAsNumber)
+        input.dataset.ready = 'true'
+    }, [])
 
     function endTouch(event: React.PointerEvent<HTMLInputElement>) {
         const start = touch.current
@@ -124,6 +131,7 @@ function TransformationCard({ transformation }: TransformationCardProps) {
                 </div>
 
                 <input
+                    ref={syncRange}
                     type="range"
                     min={0}
                     max={100}
