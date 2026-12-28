@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Download, X, Smartphone, Sparkles } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -16,16 +16,22 @@ interface BeforeInstallPromptEvent extends Event {
     userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
+function recentlyDismissed() {
+    try {
+        const dismissed = localStorage.getItem('pwaPromptDismissed')
+        return dismissed !== null && Date.now() - Date.parse(dismissed) < 7 * 24 * 60 * 60 * 1000
+    } catch {
+        // Skip this optional offer when a previous dismissal cannot be checked.
+        return true
+    }
+}
+
 export default function PWAInstallPrompt() {
     const t = useTranslations('Marketing.PWA')
-    const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
+    const deferredPrompt = useRef<BeforeInstallPromptEvent | null>(null)
     const [showPrompt, setShowPrompt] = useState(false)
-    const [isInstalled, setIsInstalled] = useState(false)
-    const [mounted, setMounted] = useState(false)
 
     useEffect(() => {
-        setMounted(true)
-
         // Register Service Worker
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
@@ -37,54 +43,65 @@ export default function PWAInstallPrompt() {
             });
         }
 
-        // Check if already installed
-        if (window.matchMedia('(display-mode: standalone)').matches) {
-            setIsInstalled(true)
-            return
+        if (window.matchMedia('(display-mode: standalone)').matches || recentlyDismissed()) return
+
+        let timer: number | undefined
+        const handler = (event: Event) => {
+            event.preventDefault()
+            timer = window.setTimeout(() => {
+                if (recentlyDismissed()) return
+                deferredPrompt.current = event as BeforeInstallPromptEvent
+                setShowPrompt(true)
+            }, 30000)
         }
 
-        // Check if dismissed recently
-        const dismissed = localStorage.getItem('pwaPromptDismissed')
-        if (dismissed) {
-            const dismissedTime = new Date(dismissed).getTime()
-            const now = new Date().getTime()
-            const daysSinceDismissed = (now - dismissedTime) / (1000 * 60 * 60 * 24)
-            if (daysSinceDismissed < 7) return // Don't show for 7 days
+        const stopOffer = () => {
+            window.clearTimeout(timer)
+            window.removeEventListener('beforeinstallprompt', handler)
+            deferredPrompt.current = null
         }
-
-        const handler = (e: Event) => {
-            e.preventDefault()
-            setDeferredPrompt(e as BeforeInstallPromptEvent)
-            // Show prompt after 30 seconds
-            setTimeout(() => setShowPrompt(true), 30000)
+        const hideOffer = () => {
+            stopOffer()
+            setShowPrompt(false)
         }
-
-        window.addEventListener('beforeinstallprompt', handler)
-
-        return () => window.removeEventListener('beforeinstallprompt', handler)
+        const onStorage = (event: StorageEvent) => {
+            if (event.key === 'pwaPromptDismissed' && recentlyDismissed()) hideOffer()
+        }
+        window.addEventListener('beforeinstallprompt', handler, { once: true })
+        window.addEventListener('appinstalled', hideOffer)
+        window.addEventListener('storage', onStorage)
+        return () => {
+            stopOffer()
+            window.removeEventListener('appinstalled', hideOffer)
+            window.removeEventListener('storage', onStorage)
+        }
     }, [])
 
     const handleInstall = async () => {
-        if (!deferredPrompt) return
+        const request = deferredPrompt.current
+        if (!request) return
 
-        deferredPrompt.prompt()
-        const { outcome } = await deferredPrompt.userChoice
-
-        if (outcome === 'accepted') {
-            setIsInstalled(true)
-        }
-
-        setDeferredPrompt(null)
+        // The browser permits only one prompt per event, even if it rejects.
+        deferredPrompt.current = null
         setShowPrompt(false)
+        try {
+            await request.prompt()
+        } catch {
+            // The browser declined the request. There is no reusable offer.
+        }
     }
 
     const handleDismiss = () => {
         setShowPrompt(false)
-        localStorage.setItem('pwaPromptDismissed', new Date().toISOString())
+        deferredPrompt.current = null
+        try {
+            localStorage.setItem('pwaPromptDismissed', new Date().toISOString())
+        } catch {
+            // The offer timer already fired and the once listener was consumed.
+        }
     }
 
-    // Don't render until mounted to avoid hydration issues
-    if (!mounted || isInstalled || !showPrompt) return null
+    if (!showPrompt) return null
 
     return (
         <AnimatePresence>
