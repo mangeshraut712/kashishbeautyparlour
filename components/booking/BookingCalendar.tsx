@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Calendar, Clock, ChevronLeft, ChevronRight, Check, User, Phone } from 'lucide-react'
@@ -43,6 +43,21 @@ const timeSlots = [
 
 export default function BookingCalendar() {
     const [step, setStep] = useState(1)
+    const requestedStep = useRef<number | null>(null)
+    const navigateStep = (next: number) => {
+        requestedStep.current = next
+        setStep(next)
+    }
+    // AnimatePresence waits for the old panel to exit before mounting the new one.
+    const focusStep = useCallback((panel: HTMLDivElement | null) => {
+        if (!panel || requestedStep.current === null) return
+        const requested = requestedStep.current
+        requestedStep.current = null
+        if (Number(panel.dataset.bookingStep) !== requested) return
+        // Respect visitors who moved elsewhere during the exit animation.
+        if (document.activeElement !== document.body) return
+        panel.querySelector<HTMLElement>('select:enabled, input:enabled, button:enabled')?.focus()
+    }, [])
     const [currentMonth, setCurrentMonth] = useState(() => salonCalendarDay())
     const [selectedDate, setSelectedDate] = useState<Date | null>(null)
     const [selectedStaff, setSelectedStaff] = useState<string | null>(null)
@@ -229,12 +244,22 @@ export default function BookingCalendar() {
                 </div>
             </div>
 
-            <div className="p-6">
+            <div
+                className="p-6"
+                onKeyDown={event => {
+                    // Holding Enter through a transition must not activate the next control.
+                    if (event.key === 'Enter' && event.repeat && !event.nativeEvent.isComposing) {
+                        event.preventDefault()
+                    }
+                }}
+            >
                 <AnimatePresence mode="wait">
                     {/* Step 1: Select Service & Date */}
                     {step === 1 && (
                         <motion.div
                             key="step1"
+                            ref={focusStep}
+                            data-booking-step="1"
                             initial={{ opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -20 }}
@@ -318,7 +343,7 @@ export default function BookingCalendar() {
 
                             <button
                                 type="button"
-                                onClick={() => setStep(2)}
+                                onClick={() => navigateStep(2)}
                                 disabled={!selectedDate || !selectedService}
                                 className="w-full py-3 gold-gradient text-black font-bold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg"
                             >
@@ -331,6 +356,8 @@ export default function BookingCalendar() {
                     {step === 2 && (
                         <motion.div
                             key="step2"
+                            ref={focusStep}
+                            data-booking-step="2"
                             initial={{ opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -20 }}
@@ -344,14 +371,14 @@ export default function BookingCalendar() {
                             <div className="flex gap-3 mt-8">
                                 <button
                                     type="button"
-                                    onClick={() => setStep(1)}
+                                    onClick={() => navigateStep(1)}
                                     className="flex-1 py-3 border border-gray-200 text-gray-600 font-bold rounded-xl hover:bg-gray-50 transition-all"
                                 >
                                     {t('buttons.back')}
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => setStep(3)}
+                                    onClick={() => navigateStep(3)}
                                     className="flex-1 py-3 gold-gradient text-black font-bold rounded-xl transition-all shadow-lg"
                                 >
                                     {t('buttons.continue')}
@@ -364,6 +391,8 @@ export default function BookingCalendar() {
                     {step === 3 && (
                         <motion.div
                             key="step3"
+                            ref={focusStep}
+                            data-booking-step="3"
                             initial={{ opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -20 }}
@@ -417,14 +446,14 @@ export default function BookingCalendar() {
                             <div className="flex gap-3">
                                 <button
                                     type="button"
-                                    onClick={() => setStep(2)}
+                                    onClick={() => navigateStep(2)}
                                     className="flex-1 py-3 border border-gray-200 text-gray-600 font-bold rounded-xl hover:bg-gray-50 transition-all"
                                 >
                                     {t('buttons.back')}
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => setStep(4)}
+                                    onClick={() => navigateStep(4)}
                                     disabled={!selectedTime || !selectedDate || !isSelectableSlot(selectedDate, selectedTime, new Date(), serviceWindow)}
                                     className="flex-1 py-3 gold-gradient text-black font-bold rounded-xl disabled:opacity-50 transition-all shadow-lg"
                                 >
@@ -438,6 +467,8 @@ export default function BookingCalendar() {
                     {step === 4 && (
                         <motion.div
                             key="step4"
+                            ref={focusStep}
+                            data-booking-step="4"
                             initial={{ opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, x: -20 }}
@@ -529,7 +560,7 @@ export default function BookingCalendar() {
                             <div className="flex gap-3">
                                 <button
                                     type="button"
-                                    onClick={() => setStep(3)}
+                                    onClick={() => navigateStep(3)}
                                     className="flex-1 py-3 border border-gray-200 text-gray-600 font-bold rounded-xl hover:bg-gray-50 transition-all"
                                 >
                                     {t('buttons.back')}
