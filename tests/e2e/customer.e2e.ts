@@ -248,8 +248,12 @@ test('language choice keeps focus when header actions change layout', async ({ a
   await screen.getByRole('button', 'English', { exact: true }).press('Tab');
   const focusedHindi = browser.locator('header button[lang="hi"]:focus');
   await expect(focusedHindi).toBeVisible();
+  const toggle = browser.locator('header button[aria-label="Toggle menu"]');
+  await expect(toggle).toBeVisible();
   for (const width of [1280, 1279]) {
     await browser.setViewport({ width, height: 720 });
+    if (width === 1280) await expect(toggle).not.toBeVisible();
+    else await expect(toggle).toBeVisible();
     await expect(focusedHindi).toBeVisible();
   }
 });
