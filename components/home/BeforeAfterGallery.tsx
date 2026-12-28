@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import Image from 'next/image'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Sparkles, X } from 'lucide-react'
 
 /**
@@ -45,26 +46,35 @@ const transformations = [
 
 interface TransformationCardProps {
     transformation: typeof transformations[0]
-    onClick: () => void
 }
 
-function TransformationCard({ transformation, onClick }: TransformationCardProps) {
+function TransformationCard({ transformation }: TransformationCardProps) {
     const [sliderPosition, setSliderPosition] = useState(50)
-    const [isDragging, setIsDragging] = useState(false)
+    const touch = useRef<{ id: number; x: number; y: number; initial: number } | null>(null)
+    const backdropPress = useRef(false)
+    const dialog = useRef<HTMLDialogElement>(null)
+    const t = useTranslations('Comparison')
 
-    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-        if (!isDragging) return
-        const rect = e.currentTarget.getBoundingClientRect()
-        const x = e.clientX - rect.left
-        const percentage = Math.min(Math.max((x / rect.width) * 100, 0), 100)
-        setSliderPosition(percentage)
+    // The native slider can move before this card hydrates.
+    const syncRange = useCallback((input: HTMLInputElement | null) => {
+        if (!input) return
+        setSliderPosition(input.valueAsNumber)
+        input.dataset.ready = 'true'
+    }, [])
+
+    function endTouch(event: React.PointerEvent<HTMLInputElement>) {
+        const start = touch.current
+        if (!start || start.id !== event.pointerId) return
+        // A native range may jump on touch-down before the browser starts scrolling.
+        if (event.type === 'pointercancel') setSliderPosition(start.initial)
+        touch.current = null
     }
 
-    const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-        const rect = e.currentTarget.getBoundingClientRect()
-        const x = e.touches[0].clientX - rect.left
-        const percentage = Math.min(Math.max((x / rect.width) * 100, 0), 100)
-        setSliderPosition(percentage)
+    function outsideDialog(event: React.MouseEvent<HTMLDialogElement>) {
+        if (event.target !== event.currentTarget) return false
+        const rect = event.currentTarget.getBoundingClientRect()
+        return event.clientX < rect.left || event.clientX >= rect.right ||
+            event.clientY < rect.top || event.clientY >= rect.bottom
     }
 
     return (
@@ -75,45 +85,37 @@ function TransformationCard({ transformation, onClick }: TransformationCardProps
             className="bg-white rounded-[2rem] overflow-hidden shadow-lg border border-gray-100 group"
         >
             {/* Before/After Slider */}
-            <div
-                className="relative h-80 cursor-ew-resize select-none"
-                onMouseMove={handleMouseMove}
-                onMouseDown={() => setIsDragging(true)}
-                onMouseUp={() => setIsDragging(false)}
-                onMouseLeave={() => setIsDragging(false)}
-                onTouchMove={handleTouchMove}
-                onClick={onClick}
-            >
+            <div className="relative h-80 select-none overflow-hidden">
                 {/* After Image (Background) */}
                 <div className="absolute inset-0">
                     <Image
                         src={transformation.after}
-                        alt={`${transformation.title} - After`}
+                        alt={`${transformation.title} - ${t('after')}`}
                         fill
                         className="object-cover object-top"
                         sizes="(max-width: 768px) 100vw, 50vw"
                     />
                     <div className="absolute top-4 right-4 px-4 py-1.5 bg-gradient-to-r from-green-500 to-emerald-600 text-white text-xs font-black uppercase tracking-widest rounded-full shadow-lg">
-                        ✓ After
+                        ✓ {t('after')}
                     </div>
                 </div>
 
                 {/* Before Image (Clipped) */}
                 <div
                     className="absolute inset-0 overflow-hidden"
-                    style={{ width: `${sliderPosition}%` }}
+                    style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}
                 >
-                    <div className="relative w-full h-full" style={{ width: `${100 / (sliderPosition / 100)}%` }}>
+                    <div className="relative w-full h-full">
                         <Image
                             src={transformation.before}
-                            alt={`${transformation.title} - Before`}
+                            alt={`${transformation.title} - ${t('before')}`}
                             fill
                             className="object-cover object-top"
                             sizes="(max-width: 768px) 100vw, 50vw"
                         />
                     </div>
                     <div className="absolute top-4 left-4 px-4 py-1.5 bg-white text-gray-900 text-xs font-black uppercase tracking-widest rounded-full shadow-lg border-2 border-gray-200">
-                        Before
+                        {t('before')}
                     </div>
                 </div>
 
@@ -128,11 +130,83 @@ function TransformationCard({ transformation, onClick }: TransformationCardProps
                     </div>
                 </div>
 
-                {/* Drag instruction */}
-                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-6 py-2.5 gold-gradient text-black text-xs font-black uppercase tracking-widest rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-2xl border-2 border-white/20">
-                    ← Drag Slider to Compare →
-                </div>
+                <input
+                    ref={syncRange}
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={sliderPosition}
+                    aria-label={`${t('compare')} · ${transformation.title}`}
+                    aria-valuetext={`${t('before')} ${sliderPosition}%, ${t('after')} ${100 - sliderPosition}%`}
+                    onChange={(event) => setSliderPosition(event.currentTarget.valueAsNumber)}
+                    onPointerDown={(event) => {
+                        if (event.pointerType === 'touch' && event.isPrimary) {
+                            touch.current = { id: event.pointerId, x: event.clientX, y: event.clientY, initial: sliderPosition }
+                        }
+                    }}
+                    onPointerMove={(event) => {
+                        // Some touch browsers only drag a range from its native thumb.
+                        const start = touch.current
+                        if (!start || start.id !== event.pointerId) return
+                        if (Math.abs(event.clientX - start.x) <= Math.abs(event.clientY - start.y)) return
+                        const { left, width } = event.currentTarget.getBoundingClientRect()
+                        if (width > 0) {
+                            const value = Math.round(100 * (event.clientX - left) / width)
+                            setSliderPosition(Math.max(0, Math.min(100, value)))
+                        }
+                    }}
+                    onPointerUp={endTouch}
+                    onPointerCancel={endTouch}
+                    className="peer absolute inset-0 z-20 m-0 h-full w-full cursor-ew-resize touch-pan-y opacity-0"
+                />
+                <div className="pointer-events-none absolute inset-1 z-30 rounded-xl peer-focus-visible:ring-4 peer-focus-visible:ring-white peer-focus-visible:outline-2 peer-focus-visible:outline-black" />
             </div>
+
+            <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-label={`${t('view')} · ${transformation.title}`}
+                className="mx-auto mt-4 block rounded-full border-2 border-primary px-5 py-3 text-sm font-bold text-gray-900"
+                onClick={(event) => {
+                    event.currentTarget.focus({ preventScroll: true })
+                    dialog.current?.showModal()
+                }}
+            >
+                {t('view')}
+            </button>
+            <dialog
+                ref={dialog}
+                aria-label={transformation.title}
+                className="fixed inset-0 m-auto max-h-[95dvh] w-full max-w-5xl overflow-y-auto overscroll-contain rounded-2xl bg-gray-950 text-white backdrop:bg-black/90"
+                onPointerDown={(event) => { backdropPress.current = outsideDialog(event) }}
+                onPointerCancel={() => { backdropPress.current = false }}
+                onClick={(event) => {
+                    if (backdropPress.current && outsideDialog(event)) event.currentTarget.close()
+                    backdropPress.current = false
+                }}
+            >
+                <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-gray-950 px-4 py-2">
+                    <h3 className="font-bold text-white">{transformation.title}</h3>
+                    <button
+                        type="button"
+                        className="grid size-12 shrink-0 place-items-center rounded-full bg-white/10"
+                        aria-label={t('close')}
+                        onClick={() => dialog.current?.close()}
+                    >
+                        <X aria-hidden="true" />
+                    </button>
+                </div>
+                <div className="grid gap-4 p-4 md:grid-cols-2">
+                    {(['before', 'after'] as const).map((side) => (
+                        <figure key={side} className="relative aspect-[3/4] overflow-hidden rounded-xl">
+                            <Image src={transformation[side]} alt={t(side)} fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
+                            <figcaption className="absolute left-4 top-4 rounded-full bg-white px-4 py-2 font-bold text-gray-900">
+                                {t(side)}
+                            </figcaption>
+                        </figure>
+                    ))}
+                </div>
+            </dialog>
 
             {/* Info */}
             <div className="p-6 space-y-3">
@@ -161,8 +235,6 @@ function TransformationCard({ transformation, onClick }: TransformationCardProps
 }
 
 export default function BeforeAfterGallery() {
-    const [selectedImage, setSelectedImage] = useState<typeof transformations[0] | null>(null)
-
     return (
         <section className="snap-section py-16 bg-white">
             <div className="container mx-auto px-4">
@@ -193,65 +265,10 @@ export default function BeforeAfterGallery() {
                         <TransformationCard
                             key={transformation.id}
                             transformation={transformation}
-                            onClick={() => setSelectedImage(transformation)}
                         />
                     ))}
                 </div>
 
-                {/* Lightbox */}
-                <AnimatePresence>
-                    {selectedImage && (
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90"
-                            onClick={() => setSelectedImage(null)}
-                        >
-                            <button
-                                className="absolute top-6 right-6 w-12 h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center"
-                                onClick={() => setSelectedImage(null)}
-                            >
-                                <X className="w-6 h-6 text-white" />
-                            </button>
-
-                            <motion.div
-                                initial={{ scale: 0.9 }}
-                                animate={{ scale: 1 }}
-                                exit={{ scale: 0.9 }}
-                                className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-5xl px-4"
-                                onClick={(e) => e.stopPropagation()}
-                            >
-                                <div className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-gray-900 shadow-2xl">
-                                    <Image
-                                        src={selectedImage.before}
-                                        alt="Before"
-                                        fill
-                                        className="object-cover"
-                                        sizes="(max-width: 768px) 100vw, 50vw"
-                                        priority
-                                    />
-                                    <div className="absolute top-6 left-6 px-5 py-2 bg-white text-gray-900 font-black text-sm uppercase tracking-widest rounded-full shadow-2xl border-2 border-gray-200">
-                                        Before
-                                    </div>
-                                </div>
-                                <div className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-gray-900 shadow-2xl">
-                                    <Image
-                                        src={selectedImage.after}
-                                        alt="After"
-                                        fill
-                                        className="object-cover"
-                                        sizes="(max-width: 768px) 100vw, 50vw"
-                                        priority
-                                    />
-                                    <div className="absolute top-6 right-6 px-5 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-black text-sm uppercase tracking-widest rounded-full shadow-2xl">
-                                        ✓ After
-                                    </div>
-                                </div>
-                            </motion.div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
             </div>
         </section>
     )
