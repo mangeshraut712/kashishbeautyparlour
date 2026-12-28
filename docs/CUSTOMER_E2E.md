@@ -5,6 +5,8 @@ Run with Node 22.22.3+ on 22.x or Node 24.8+: `npm ci`, `npx playwright install 
 `@e2e-dev/web` 0.17.2, and Playwright 1.65.1. The runner serves the production Pages export under /kashishbeautyparlour/ on a free local port and stops it after the run. One worker
 prevents overlapping resource-heavy pages. Telemetry is disabled.
 
+The mobile menu checks cover Escape followed by Tab, browser Back, and moving between mobile and desktop navigation.
+
 Tests use deterministic SDK locators/assertions; no model or provider key is
 required. `.e2e/report.json` and trace artifacts contain evidence. CI uploads
 these on success and failure.

@@ -6,7 +6,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Menu, X, Phone, ChevronRight, Sparkles } from 'lucide-react'
 import { BUSINESS_INFO } from '@/lib/constants'
 import { isNavActive } from '@/lib/nav'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import LanguageSwitcher from './LanguageSwitcher'
 import { useTranslations } from 'next-intl'
 
@@ -25,6 +25,7 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const desktopHomeRef = useRef<HTMLAnchorElement>(null)
   const menuToggleRef = useRef<HTMLButtonElement>(null)
   const menuCloseButtonRef = useRef<HTMLButtonElement>(null)
   const menuPanelRef = useRef<HTMLDivElement>(null)
@@ -47,11 +48,20 @@ export default function Header() {
     if (!isMenuOpen) return
 
     menuCloseButtonRef.current?.focus()
+    const desktop = window.matchMedia('(min-width: 80rem)')
+    const dismiss = () => {
+      const active = document.activeElement
+      const hidingToggle = desktop.matches && active === menuToggleRef.current
+      if (active === document.body || hidingToggle || menuPanelRef.current?.contains(active)) {
+        const target = desktop.matches ? desktopHomeRef : menuToggleRef
+        target.current?.focus({ preventScroll: true })
+      }
+      setIsMenuOpen(false)
+    }
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
-        setIsMenuOpen(false)
-        requestAnimationFrame(() => menuToggleRef.current?.focus())
+        dismiss()
         return
       }
 
@@ -87,12 +97,18 @@ export default function Header() {
     }
 
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    window.addEventListener('popstate', dismiss)
+    desktop.addEventListener('change', dismiss)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('popstate', dismiss)
+      desktop.removeEventListener('change', dismiss)
+    }
   }, [isMenuOpen])
 
   const closeMenu = () => {
+    menuToggleRef.current?.focus({ preventScroll: true })
     setIsMenuOpen(false)
-    requestAnimationFrame(() => menuToggleRef.current?.focus())
   }
 
   // Prevent rendering dynamic path-dependent content until mounted
@@ -115,7 +131,16 @@ export default function Header() {
         />
 
         <div className="container mx-auto px-4 relative z-10">
-          <nav className="flex items-center justify-between gap-2">
+          <nav
+            className="flex items-center justify-between gap-2"
+            onBlur={(event) => {
+              // A breakpoint can hide the focused control even with the menu closed.
+              // Leave normal Tab movement and deliberate blur on visible controls alone.
+              if (event.relatedTarget || event.target.getClientRects().length) return
+              const next = event.target === menuToggleRef.current ? desktopHomeRef : menuToggleRef
+              next.current?.focus({ preventScroll: true })
+            }}
+          >
             {/* Logo */}
             <Link href="/" className="group flex items-center gap-1 sm:gap-3">
               <div className="relative flex-shrink-0">
@@ -146,6 +171,7 @@ export default function Header() {
                 return (
                   <Link
                     key={link.href}
+                    ref={link.key === 'home' ? desktopHomeRef : undefined}
                     href={link.href}
                     className={`relative px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.15em] rounded-full transition-all duration-300 ${isActive
                       ? 'text-[#672c33] bg-[#f6e8db] shadow-sm'
@@ -200,14 +226,13 @@ export default function Header() {
       </header>
 
       {/* Mobile Navigation Overlay */}
-      <AnimatePresence>
+      <div>
         {isMenuOpen && (
           <>
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
               onClick={closeMenu}
               className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 xl:hidden"
             />
@@ -217,7 +242,6 @@ export default function Header() {
               ref={menuPanelRef}
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
-              exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
               className="fixed top-0 right-0 bottom-0 w-[85%] max-w-sm bg-white z-[60] xl:hidden shadow-2xl border-l border-gray-100"
               id="mobile-navigation"
@@ -306,7 +330,7 @@ export default function Header() {
             </motion.div>
           </>
         )}
-      </AnimatePresence>
+      </div>
     </>
   )
 }
