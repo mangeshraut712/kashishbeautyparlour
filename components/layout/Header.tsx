@@ -131,7 +131,16 @@ export default function Header() {
         />
 
         <div className="container mx-auto px-4 relative z-10">
-          <nav className="flex items-center justify-between gap-2">
+          <nav
+            className="flex items-center justify-between gap-2"
+            onBlur={(event) => {
+              // A breakpoint can hide the focused control even with the menu closed.
+              // Leave normal Tab movement and deliberate blur on visible controls alone.
+              if (event.relatedTarget || event.target.getClientRects().length) return
+              const next = event.target === menuToggleRef.current ? desktopHomeRef : menuToggleRef
+              next.current?.focus({ preventScroll: true })
+            }}
+          >
             {/* Logo */}
             <Link href="/" className="group flex items-center gap-1 sm:gap-3">
               <div className="relative flex-shrink-0">

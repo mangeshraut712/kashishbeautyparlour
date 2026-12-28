@@ -86,3 +86,20 @@ test('desktop resize moves focus off the hidden toggle but leaves the logo focus
   await expect(panel).toHaveCount(0);
   expect(await browser.evaluate(() => document.activeElement === document.querySelector('header a'))).toBe(true);
 });
+
+test('closed navigation hands focus across the desktop breakpoint in both directions', async ({ app, browser }) => {
+  await browser.setViewport({ width: 1279, height: 700 });
+  await app.open('/kashishbeautyparlour/en/services/');
+  const toggle = browser.locator('[aria-controls="mobile-navigation"]');
+  await toggle.press('Enter');
+  await expect(browser.locator('#mobile-navigation')).toBeVisible();
+  await browser.keyboard.press('Escape');
+  await expect(browser.locator('#mobile-navigation')).toHaveCount(0);
+  await expect(browser.locator('[aria-controls="mobile-navigation"]:focus')).toBeVisible();
+
+  await browser.setViewport({ width: 1280, height: 700 });
+  await expect(browser.locator('header nav > div a[href="/kashishbeautyparlour/en/"]:focus')).toBeVisible();
+  await browser.setViewport({ width: 1279, height: 700 });
+  await expect(browser.locator('[aria-controls="mobile-navigation"]:focus')).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
