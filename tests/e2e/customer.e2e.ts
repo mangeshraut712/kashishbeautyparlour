@@ -103,11 +103,21 @@ test('gallery filter, lightbox navigation and escape return to gallery', async (
 
 test('language switching preserves service route and catalog', async ({ app, screen, browser }) => {
   await app.open('/kashishbeautyparlour/en/services/');
-  await screen.getByRole('button', 'हिं', { exact: true }).click();
+  const checkLanguage = async (current: string) => {
+    for (const [code, name] of [['en', 'English'], ['hi', 'हिंदी'], ['mr', 'मराठी']]) {
+      const choice = screen.getByRole('button', name, { exact: true });
+      await expect(choice).toHaveAttribute('lang', code);
+      await expect(choice).toHaveAttribute('aria-pressed', String(current === code));
+    }
+  };
+  await checkLanguage('en');
+  await screen.getByRole('button', 'हिंदी', { exact: true }).click();
   await expect(browser).toHaveURL('/kashishbeautyparlour/hi/services/');
   await expect(screen.getByRole('heading', services[0].name, { exact: true })).toBeVisible();
-  await screen.getByRole('button', 'म', { exact: true }).click();
+  await checkLanguage('hi');
+  await screen.getByRole('button', 'मराठी', { exact: true }).click();
   await expect(browser).toHaveURL('/kashishbeautyparlour/mr/services/');
+  await checkLanguage('mr');
 });
 
 test('chat uses local catalog and provides service answer', async ({ app, screen, browser }) => {
@@ -188,7 +198,7 @@ test('booking covers full catalog, date staff time summary and honest draft comp
   await expect(calendar).toContainText(services[0].name);
   await expect(request).toHaveAttribute('href', /Phone%3A%20%2B919000000000%0A/);
   await expect(calendar).toContainText('No appointment is reserved.');
-  await screen.getByRole('button', 'म', { exact: true }).click();
+  await screen.getByRole('button', 'मराठी', { exact: true }).click();
   await expect(phone).toHaveValue('+91 90000 00000');
   await expect(request).toHaveAttribute('href', /Phone%3A%20%2B919000000000%0A/);
 });
@@ -285,8 +295,24 @@ test('service search can recover from an empty price filter and prefill the book
 
 test('root homepage language changes retain query and fragment', async ({ app, screen, browser }) => {
   await app.open('/kashishbeautyparlour/?sample=1#main');
-  await screen.getByRole('button', 'हिं', { exact: true }).click();
+  await screen.getByRole('button', 'हिंदी', { exact: true }).click();
   await expect(browser).toHaveURL(/\/hi\/\?sample=1#main$/);
-  await screen.getByRole('button', 'म', { exact: true }).click();
+  await screen.getByRole('button', 'मराठी', { exact: true }).click();
   await expect(browser).toHaveURL(/\/mr\/\?sample=1#main$/);
+});
+
+test('language choice keeps focus when header actions change layout', async ({ app, browser, screen }) => {
+  await browser.setViewport({ width: 1279, height: 720 });
+  await app.open('/kashishbeautyparlour/en/services/');
+  await screen.getByRole('button', 'English', { exact: true }).press('Tab');
+  const focusedHindi = browser.locator('header button[lang="hi"]:focus');
+  await expect(focusedHindi).toBeVisible();
+  const toggle = browser.locator('header button[aria-label="Toggle menu"]');
+  await expect(toggle).toBeVisible();
+  for (const width of [1280, 1279]) {
+    await browser.setViewport({ width, height: 720 });
+    if (width === 1280) await expect(toggle).not.toBeVisible();
+    else await expect(toggle).toBeVisible();
+    await expect(focusedHindi).toBeVisible();
+  }
 });

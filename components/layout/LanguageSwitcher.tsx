@@ -30,9 +30,9 @@ export default function LanguageSwitcher() {
     };
 
     const languages = [
-        { code: 'en', name: 'EN' },
-        { code: 'hi', name: 'हिं' },
-        { code: 'mr', name: 'म' },
+        { code: 'en', name: 'EN', label: 'English' },
+        { code: 'hi', name: 'हिं', label: 'हिंदी' },
+        { code: 'mr', name: 'म', label: 'मराठी' },
     ];
 
     // Don't render until mounted to avoid hydration issues
@@ -57,6 +57,9 @@ export default function LanguageSwitcher() {
             {languages.map((lang) => (
                 <button
                     key={lang.code}
+                    lang={lang.code}
+                    aria-label={lang.label}
+                    aria-pressed={locale === lang.code}
                     onClick={() => handleLanguageChange(lang.code)}
                     className={`px-2 py-1.5 text-[11px] font-black rounded-full transition-all ${locale === lang.code
                         ? 'bg-[#672c33] text-white shadow-sm'

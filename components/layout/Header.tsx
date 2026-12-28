@@ -184,12 +184,12 @@ export default function Header() {
               })}
             </div>
 
-            {/* Desktop Right Actions */}
-            <div className="hidden xl:flex items-center gap-3">
+            {/* Keep one language switcher focused across both layouts. */}
+            <div className="flex shrink-0 items-center gap-2 xl:shrink xl:gap-3">
               <LanguageSwitcher />
               <Link
                 href="/contact#booking"
-                className="group relative px-5 py-3 rounded-full font-bold text-xs uppercase tracking-widest overflow-hidden shadow-lg shadow-primary/10 hover:shadow-primary/20 transition-all"
+                className="group relative hidden xl:block px-5 py-3 rounded-full font-bold text-xs uppercase tracking-widest overflow-hidden shadow-lg shadow-primary/10 hover:shadow-primary/20 transition-all"
               >
                 <div className="absolute inset-0 gold-gradient transition-transform duration-500 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -198,17 +198,10 @@ export default function Header() {
                   {tCommon('bookAppointment')}
                 </span>
               </Link>
-            </div>
-
-            {/* Mobile Actions */}
-            <div className="xl:hidden flex shrink-0 items-center gap-1">
-              <div className="mr-1">
-                <LanguageSwitcher />
-              </div>
               <button
                 ref={menuToggleRef}
                 onClick={() => isMenuOpen ? closeMenu() : setIsMenuOpen(true)}
-                className="shrink-0 p-2 rounded-xl text-gray-700 hover:bg-gray-100 transition-all duration-300"
+                className="xl:hidden shrink-0 p-2 rounded-xl text-gray-700 hover:bg-gray-100 transition-all duration-300"
                 aria-label="Toggle menu"
                 aria-expanded={isMenuOpen}
                 aria-controls="mobile-navigation"
