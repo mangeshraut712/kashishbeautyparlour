@@ -214,7 +214,7 @@ export default async function RootLayout({
             {children}
           </main>
 
-          <Footer />
+          <Footer buildYear={new Date().getFullYear()} />
           <ScrollToTopLeft />
           <ShareButtons title="Kashish Beauty Parlour And Training Center" variant="floating" />
           <PWAInstallPrompt />
