@@ -1,13 +1,19 @@
 'use client'
 
+import { useSyncExternalStore } from 'react'
 import { Link } from '@/i18n/routing'
 import Image from 'next/image'
 import { MapPin, Phone, Mail, Clock, Instagram, Facebook } from 'lucide-react'
 import { BUSINESS_INFO } from '@/lib/constants'
 import { useTranslations } from 'next-intl'
 
+// Static exports may be hydrated in a later year.
+const subscribe = () => () => undefined
+const getYear = () => String(new Date().getFullYear())
+const serverYear = () => ''
+
 export default function Footer() {
-  const currentYear = new Date().getFullYear()
+  const currentYear = useSyncExternalStore(subscribe, getYear, serverYear)
   const t = useTranslations('Footer')
   const tNav = useTranslations('Nav')
   const tCommon = useTranslations('Common')
