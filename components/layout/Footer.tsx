@@ -1,13 +1,30 @@
 'use client'
 
+import { useSyncExternalStore } from 'react'
 import { Link } from '@/i18n/routing'
 import Image from 'next/image'
 import { MapPin, Phone, Mail, Clock, Instagram, Facebook } from 'lucide-react'
 import { BUSINESS_INFO } from '@/lib/constants'
 import { useTranslations } from 'next-intl'
 
-export default function Footer() {
-  const currentYear = new Date().getFullYear()
+const getYear = () => new Date().getFullYear()
+
+function subscribe(onChange: () => void) {
+  let timer: number
+  function scheduleMidnight() {
+    const now = new Date()
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+    timer = window.setTimeout(() => {
+      onChange()
+      scheduleMidnight()
+    }, midnight.getTime() - now.getTime())
+  }
+  scheduleMidnight()
+  return () => window.clearTimeout(timer)
+}
+
+export default function Footer({ buildYear }: { buildYear: number }) {
+  const currentYear = useSyncExternalStore(subscribe, getYear, () => buildYear)
   const t = useTranslations('Footer')
   const tNav = useTranslations('Nav')
   const tCommon = useTranslations('Common')
